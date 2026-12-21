@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 import { environment } from './src/config/environment.config';
 
+const hasAuthCredentials = Boolean(
+  environment.TEST_USERNAME && environment.TEST_PASSWORD,
+);
+
 export default defineConfig({
   testDir: './tests',
 
@@ -48,9 +52,11 @@ export default defineConfig({
       testMatch: /tests\/(ui|integration)\/.*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
-        storageState: 'playwright/.auth/user.json',
+        storageState: hasAuthCredentials
+          ? 'playwright/.auth/user.json'
+          : undefined,
       },
-      dependencies: ['setup'],
+      dependencies: hasAuthCredentials ? ['setup'] : [],
     },
     {
       name: 'api',

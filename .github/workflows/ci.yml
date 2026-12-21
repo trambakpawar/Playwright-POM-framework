@@ -64,6 +64,9 @@ jobs:
           UI_BASE_URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
           HEADLESS: 'true'
           TEST_ENV: qa
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          
 
       - name: Upload reports
         if: always()
