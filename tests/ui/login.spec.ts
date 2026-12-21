@@ -1,5 +1,6 @@
 import { test  } from '../../src/fixtures/test.fixture';
 import { LoginPage } from '../../src/pages/login.page';
+
 test.describe('Login functionality', () => {
   test('should successfully login with valid credentials', async ({
     page
