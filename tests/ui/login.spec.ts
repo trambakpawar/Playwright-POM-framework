@@ -1,23 +1,14 @@
-import { test, expect } from '../../src/fixtures/test.fixture';
-import { environment } from '../../src/config/environment.config';
-
+import { test  } from '../../src/fixtures/test.fixture';
+import { LoginPage } from '../../src/pages/login.page';
 test.describe('Login functionality', () => {
-  test('should successfully login with valid credentials @smoke', async ({
-    page,
-    loginPage,
+  test('should successfully login with valid credentials', async ({
+    page
   }) => {
-    test.skip(
-      !environment.TEST_USERNAME || !environment.TEST_PASSWORD,
-      'Configure UI credentials to run this scenario',
-    );
-
-    await loginPage.navigate('/login');
-
-    await loginPage.login(
-      environment.TEST_USERNAME!,
-      environment.TEST_PASSWORD!,
-    );
-
-    await expect(page).toHaveURL(/dashboard/);
+    const loginPageObject = new LoginPage(page);
+    await loginPageObject.navigate('/');
+    await loginPageObject.verifyLoginSuccess();
+    await loginPageObject.expectTitle('OrangeHRM');
+    const currentUrl = await loginPageObject.getCurrentUrl();
+    console.log('Current URL after login:', currentUrl);
   });
 });

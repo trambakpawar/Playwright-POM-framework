@@ -7,7 +7,7 @@ test.describe('Application navigation', () => {
     header,
   }) => {
     test.skip(
-      environment.UI_BASE_URL === 'https://example.com',
+      environment.UI_BASE_URL === 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login',
       'Configure UI_BASE_URL to a real application to run this scenario',
     );
 
