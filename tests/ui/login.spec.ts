@@ -1,10 +1,8 @@
-import { test  } from '../../src/fixtures/test.fixture';
+import { test } from '../../src/fixtures/test.fixture';
 import { LoginPage } from '../../src/pages/login.page';
 
 test.describe('Login functionality', () => {
-  test('should successfully login with valid credentials', async ({
-    page
-  }) => {
+  test('should successfully login with valid credentials', async ({ page }) => {
     const loginPageObject = new LoginPage(page);
     await loginPageObject.navigate('/');
     await loginPageObject.verifyLoginSuccess();

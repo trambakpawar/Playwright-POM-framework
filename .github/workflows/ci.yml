@@ -17,10 +17,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -44,10 +44,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -61,7 +61,7 @@ jobs:
       - name: Execute API tests
         run: npm run test:api -- --project=chromium
         env:
-          UI_BASE_URL: https://example.com
+          UI_BASE_URL:  https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
           API_BASE_URL: https://jsonplaceholder.typicode.com
           HEADLESS: 'true'
 

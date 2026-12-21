@@ -4,7 +4,12 @@ import { z } from 'zod';
 dotenv.config();
 
 const envSchema = z.object({
-  UI_BASE_URL: z.string().url().default('https://opensource-demo.orangehrmlive.com/web/index.php/auth/login'),
+  UI_BASE_URL: z
+    .string()
+    .url()
+    .default(
+      'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login',
+    ),
   API_BASE_URL: z
     .string()
     .url()

@@ -48,14 +48,25 @@ export default defineConfig({
 
   projects: [
     {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+    {
       name: 'chromium',
+      testMatch: /tests\/(ui|integration)\/.*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/user.json',
       },
       dependencies: ['setup'],
     },
-    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    {
+      name: 'api',
+      testMatch: /tests\/api\/.*\.spec\.ts/,
+      use: {
+        baseURL: environment.API_BASE_URL,
+      },
+    },
     // {
     //   name: 'firefox',
     //   use: {

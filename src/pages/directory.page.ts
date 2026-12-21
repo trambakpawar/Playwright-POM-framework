@@ -17,9 +17,16 @@ export class DirectoryPage extends BasePage {
     super(page);
     this.page = page;
     this.directoryLink = page.getByRole('link', { name: 'Directory' });
-    this.employeeNameFieldWrapper = page.locator('div').filter({ hasText: /^Employee Name$/ }).nth(1);
-    this.autocompleteInputWrapper = page.locator('.oxd-autocomplete-text-input');
-    this.employeeNameInput = page.getByRole('textbox', { name: 'Type for hints...' });
+    this.employeeNameFieldWrapper = page
+      .locator('div')
+      .filter({ hasText: /^Employee Name$/ })
+      .nth(1);
+    this.autocompleteInputWrapper = page.locator(
+      '.oxd-autocomplete-text-input',
+    );
+    this.employeeNameInput = page.getByRole('textbox', {
+      name: 'Type for hints...',
+    });
     this.jobTitleDropdown = page.getByText('-- Select --').first();
     this.locationDropdown = page.getByText('-- Select --').nth(2);
     this.resetButton = page.getByRole('button', { name: 'Reset' });
@@ -27,7 +34,11 @@ export class DirectoryPage extends BasePage {
     this.resultCards = page.locator('.oxd-sheet');
   }
 
-  async searchDirectory(name: string, selectFirstOption = false, cardIndex = 0) {
+  async searchDirectory(
+    name: string,
+    selectFirstOption = false,
+    cardIndex = 0,
+  ) {
     await this.directoryLink.click();
     await expect(this.employeeNameInput).toBeVisible();
     await this.employeeNameFieldWrapper.click();
@@ -47,7 +58,7 @@ export class DirectoryPage extends BasePage {
     await this.resultCards.nth(cardIndex).click();
   }
 
-  async resetDirectory(){
+  async resetDirectory() {
     await this.resetButton.click();
   }
 }
