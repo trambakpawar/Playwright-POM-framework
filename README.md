@@ -1,217 +1,228 @@
-Playwright TypeScript Enterprise Automation Framework
+🚀 Playwright TypeScript Enterprise Automation Framework
 
-![Playwright](https://img.shields.io/badge/Playwright-Automation-2EAD33?logo=playwright) ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?logo=typescript) ![Node.js](https://img.shields.io/badge/Node.js-22-green?logo=node.js) ![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-blue?logo=githubactions) ![License](https://img.shields.io/badge/License-MIT-green.svg)
+!Playwright !TypeScript !Node.js !Automation !CI/CD !Reporting
 
-Overview
+Enterprise-grade test automation framework built using Playwright and TypeScript.
 
-An enterprise-oriented test automation framework built using Playwright and TypeScript.
+Scalable | Maintainable | Reusable | CI/CD Ready
 
-This project demonstrates a scalable approach to UI and API automation, including reusable fixtures, Page Object Model, API client architecture, schema validation, cross-browser execution, reporting, and CI/CD integration.
+🎯 Overview
 
-The framework is designed to be application-agnostic and configurable through environment variables.
+This repository demonstrates a modern test automation architecture designed for enterprise-level applications.
 
-Technology Stack
-Playwright Test
-TypeScript
-Node.js
-Zod
-Faker.js
-Pino
-Allure Reporting
-GitHub Actions
-ESLint
-Prettier
-Key Features
-UI Automation
-Page Object Model
-Reusable page components
-Custom fixtures
-Role-based locators
-Browser-specific execution
-Screenshot, video and trace collection
-API Automation
-REST API testing
-Reusable API client
-GET, POST, PUT, PATCH and DELETE
-Response status validation
-Schema validation using Zod
-Dynamic test data
-Framework Architecture
-Modular folder structure
-Environment configuration
-Dependency injection through fixtures
-Centralized logging
-Separation of test logic and framework infrastructure
-Reporting
-Playwright HTML reports
-Allure reports
-Failure screenshots
-Execution traces
-Video recordings on failure
-CI/CD
-Pull request validation
-Automated smoke tests
-Manual regression execution
-Scheduled cross-browser execution
-CI artifact publishing
-Project Structure
+The framework supports UI automation, API automation, integration testing, cross-browser execution, reporting, and CI/CD integration.
 
-See the source folders for the separation of API clients, page objects, fixtures, utilities, schemas, configuration and test scenarios.
+It follows modern Quality Engineering practices with a focus on maintainability, scalability, test isolation, and reusable automation components.
 
+✨ Key Features
+🖥️ UI Automation
+Page Object Model architecture.
+Reusable page and component objects.
+Custom Playwright fixtures.
+Accessible role-based locators.
+Cross-browser automation.
+Screenshot capture on failure.
+Video recording on failure.
+Trace collection for debugging.
+Parallel test execution.
+🔌 API Automation
+REST API testing.
+GET, POST, PUT, PATCH and DELETE.
+Reusable API client architecture.
+Request and response validation.
+Schema validation using Zod.
+Dynamic test data generation.
+API and UI integration scenarios.
+⚙️ Framework Capabilities
+Environment-based configuration.
+Strict TypeScript implementation.
+Centralized logging.
+Reusable utility functions.
+Test data factory.
+Independent test execution.
+Secure environment variable management.
+🔄 CI/CD Integration
+GitHub Actions pipeline.
+Pull request validation.
+Automated smoke testing.
+Manual regression execution.
+Scheduled cross-browser execution.
+Automated test artifact publishing.
+📊 Reporting
+Playwright HTML reports.
+Allure reporting.
+Failure screenshots.
+Execution videos.
+Playwright traces.
+Test execution artifacts.
+🏗️ Framework Architecture
+mermaid
+flowchart TD
+    A[Test Scenarios] --> B[Custom Fixtures]
+
+    B --> C[UI Automation]
+    B --> D[API Automation]
+
+    C --> E[Page Objects]
+    C --> F[Reusable Components]
+
+    D --> G[API Client]
+    D --> H[Schema Validation]
+
+    E --> I[Core Utilities]
+    F --> I
+    G --> I
+    H --> I
+
+    I --> J[Reporting]
+
+    J --> K[Playwright HTML]
+    J --> L[Allure Report]
+
+    M[GitHub Actions] --> A
+
+📁 Project Structure
+text
+playwright-typescript-enterprise-framework/
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       ├── regression.yml
+│       └── scheduled.yml
+│
+├── src/
+│   ├── config/
+│   ├── fixtures/
+│   ├── pages/
+│   ├── components/
+│   ├── api/
+│   ├── utils/
+│   └── schemas/
+│
+├── tests/
+│   ├── ui/
+│   ├── api/
+│   └── integration/
+│
+├── test-data/
+│
+├── docs/
+│   ├── architecture.md
+│   ├── execution-guide.md
+│   └── design-decisions.md
+│
+├── .env.example
+├── eslint.config.js
+├── playwright.config.ts
+├── tsconfig.json
+├── package.json
+└── README.md
+
+🛠️ Technology Stack
+Technology	Purpose
+Playwright	Browser and API automation
+TypeScript	Strongly typed development
+Node.js	Runtime environment
+Zod	Runtime schema validation
+Faker.js	Dynamic test data
+Pino	Logging
+Allure	Advanced test reporting
+GitHub Actions	Continuous integration
+ESLint	Code quality
+Prettier	Code formatting
+⚡ Installation
 Prerequisites
-Node.js 22 or compatible supported LTS release
-npm
-Git
-Installation
+Node.js 22 or compatible LTS version.
+npm.
+Git.
+Step 1: Clone the repository
 bash
 git clone https://github.com/YOUR_USERNAME/playwright-typescript-enterprise-framework.git
 
 cd playwright-typescript-enterprise-framework
 
+Step 2: Install dependencies
+bash
 npm install
 
+Step 3: Install Playwright browsers
+bash
 npx playwright install
 
-Environment Configuration
-
-Copy .env.example to .env and configure the application URLs and credentials.
-
+Step 4: Configure environment variables
 bash
 cp .env.example .env
 
 
-Never commit .env or real credentials.
+Configure your application details:
 
-Execution Commands
+dotenv
+UI_BASE_URL=https://your-application.example.com
+API_BASE_URL=https://your-api.example.com
 
-Run all tests:
+TEST_ENV=qa
 
+TEST_USERNAME=
+TEST_PASSWORD=
+
+HEADLESS=true
+
+▶️ Test Execution
+Command	Description
+npm test	Execute all tests
+npm run test:ui	Execute UI tests
+npm run test:api	Execute API tests
+npm run test:integration	Execute integration tests
+npm run test:smoke	Execute smoke tests
+npm run test:regression	Execute regression tests
+npm run test:headed	Execute tests in headed mode
+npm run test:debug	Debug test execution
+npm run test:chromium	Execute on Chromium
+npm run test:firefox	Execute on Firefox
+npm run test:webkit	Execute on WebKit
+Code Quality
 bash
-npm test
-
-
-Run UI tests:
-
-bash
-npm run test:ui
-
-
-Run API tests:
-
-bash
-npm run test:api
-
-
-Run integration tests:
-
-bash
-npm run test:integration
-
-
-Run smoke tests:
-
-bash
-npm run test:smoke
-
-
-Run regression tests:
-
-bash
-npm run test:regression
-
-
-Run in headed mode:
-
-bash
-npm run test:headed
-
-
-Run against Chromium:
-
-bash
-npm run test:chromium
-
-
-Run code quality checks:
-
-bash
+npm run typecheck
+npm run lint
+npm run format:check
 npm run quality
 
-
-Open HTML report:
-
+📊 Test Reporting
+Playwright HTML Report
 bash
 npm run report:html
 
-
-Generate Allure report:
-
+Generate Allure Report
 bash
 npm run test:allure
+
+Open Allure Report
+bash
 npm run test:allure:open
 
-Architecture
+Failure Diagnostics
 
-The framework follows a layered architecture:
+The framework is configured to collect:
 
-Test layer: contains business-focused test scenarios.
-Fixture layer: provides reusable dependencies.
-Page and component layer: encapsulates UI interactions.
-API layer: encapsulates endpoint operations.
-Utility layer: provides reusable framework functionality.
-Configuration layer: manages environments and execution settings.
-Design Principles
-Test independence and isolation
-Reusability without unnecessary abstraction
-Readable and maintainable test scenarios
-Explicit configuration
-Secure credential handling
-Reliable assertions
-Actionable test diagnostics
-Future Enhancements
-Accessibility automation with axe-core
-Visual regression testing
-Authentication state management
-Database validation
-Contract testing
-Advanced test data management
-Containerized execution
-Test result analytics
-Author
+Screenshots on test failure.
+Videos retained on failure.
+Execution traces retained on failure.
+Playwright HTML reports.
+Allure execution results.
+🔄 CI/CD Pipeline
 
-Created as a professional test automation engineering portfolio project.
+GitHub Actions provides automated execution and reporting.
 
-Focus: Quality Engineering | Playwright | TypeScript | UI Automation | API Automation | CI/CD
-
-License
-
-
-# 1. Create project
-mkdir playwright-typescript-enterprise-framework
-cd playwright-typescript-enterprise-framework
-
-# 2. Initialize npm
-npm init -y
-
-# 3. Add the project files from the sections above
-
-# 4. Install dependencies
-npm install
-
-# 5. Install Playwright browsers
-npx playwright install
-
-# 6. Create environment configuration
-cp .env.example .env
-
-# 7. Check TypeScript
-npm run typecheck
-
-# 8. Run API tests
-npm run test:api
-
-# 9. Run code quality checks
-npm run quality
-
-# 10. Generate reports
-npm run test:allure
+Workflow	Trigger	Purpose
+Playwright CI	Push / Pull Request	Quality checks and API tests
+Full Regression	Manual	Environment and browser selection
+Nightly Automation	Scheduled	Cross-browser execution
+CI/CD Workflow
+mermaid
+flowchart TD
+    A[Developer Push or PR] --> B[GitHub Actions]
+    B --> C[Install Dependencies]
+    C --> D[TypeScript Validation]
+    D --> E[ESLint]
+    E --> F[Execute Tests]
