@@ -1,8 +1,4 @@
-
-import {
-  type APIRequestContext,
-  type APIResponse
-} from '@playwright/test';
+import { type APIRequestContext, type APIResponse } from '@playwright/test';
 import { ApiClient } from './api-client';
 
 export class UsersApi extends ApiClient {

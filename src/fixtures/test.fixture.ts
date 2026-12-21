@@ -1,9 +1,4 @@
-
-import {
-  test as base,
-  expect,
-  type APIRequestContext
-} from '@playwright/test';
+import { test as base, expect, type APIRequestContext } from '@playwright/test';
 
 import { LoginPage } from '../pages/login.page';
 import { HeaderComponent } from '../components/header.component';
@@ -27,11 +22,17 @@ export const test = base.extend<FrameworkFixtures>({
   },
 
   apiContext: async ({ playwright }, use) => {
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+    };
+
+    if (environment.API_TOKEN) {
+      headers.Authorization = `Bearer ${environment.API_TOKEN}`;
+    }
+
     const context = await playwright.request.newContext({
       baseURL: environment.API_BASE_URL,
-      extraHTTPHeaders: {
-        Accept: 'application/json'
-      }
+      extraHTTPHeaders: headers,
     });
 
     await use(context);
@@ -40,7 +41,7 @@ export const test = base.extend<FrameworkFixtures>({
 
   usersApi: async ({ apiContext }, use) => {
     await use(new UsersApi(apiContext));
-  }
+  },
 });
 
 export { expect };

@@ -1,4 +1,3 @@
-
 import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
 
@@ -13,7 +12,7 @@ export class LoginPage extends BasePage {
     this.usernameInput = page.getByLabel('Email');
     this.passwordInput = page.getByLabel('Password');
     this.loginButton = page.getByRole('button', {
-      name: 'Sign in'
+      name: 'Sign in',
     });
   }
 

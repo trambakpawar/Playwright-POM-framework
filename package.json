@@ -1,4 +1,3 @@
-
 {
   "name": "playwrightPOM",
   "version": "1.0.0",
@@ -18,6 +17,7 @@
     "test:webkit": "playwright test --project=webkit",
     "test:allure": "allure generate allure-results --clean -o allure-report",
     "test:allure:open": "allure open allure-report",
+    "test:parallel": "playwright test --workers=4",
     "report:html": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

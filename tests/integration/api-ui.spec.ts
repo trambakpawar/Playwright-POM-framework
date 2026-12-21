@@ -1,10 +1,9 @@
-
 import { test, expect } from '../../src/fixtures/test.fixture';
 import { TestDataFactory } from '../../src/utils/test-data.factory';
 
 test.describe('API and UI integration', () => {
   test('should create user data and validate API response', async ({
-    usersApi
+    usersApi,
   }) => {
     const user = TestDataFactory.createUser();
 
@@ -16,7 +15,7 @@ test.describe('API and UI integration', () => {
 
     expect(createdUser).toMatchObject({
       name: user.name,
-      email: user.email
+      email: user.email,
     });
   });
 });

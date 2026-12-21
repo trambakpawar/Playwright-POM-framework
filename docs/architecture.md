@@ -4,6 +4,7 @@ Architectural Overview
 This framework uses a layered architecture that separates business test scenarios from framework infrastructure.
 
 Layers
+
 1. Test Layer
 
 Contains UI, API and integration test scenarios.

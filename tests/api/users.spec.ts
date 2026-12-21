@@ -1,4 +1,3 @@
-
 import { test, expect } from '../../src/fixtures/test.fixture';
 import { userSchema } from '../../src/schemas/user.schema';
 import { TestDataFactory } from '../../src/utils/test-data.factory';

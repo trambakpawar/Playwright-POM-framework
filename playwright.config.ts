@@ -1,4 +1,3 @@
-
 import { defineConfig, devices } from '@playwright/test';
 import { environment } from './src/config/environment.config';
 
@@ -13,22 +12,28 @@ export default defineConfig({
 
   timeout: 30_000,
   expect: {
-    timeout: 10_000
+    timeout: 10_000,
   },
 
   outputDir: 'test-results',
 
   reporter: [
     ['list'],
-    ['html', {
-      outputFolder: 'playwright-report',
-      open: 'never'
-    }],
-    ['allure-playwright', {
-      resultsDir: 'allure-results',
-      detail: true,
-      suiteTitle: false
-    }]
+    [
+      'html',
+      {
+        outputFolder: 'playwright-report',
+        open: 'never',
+      },
+    ],
+    [
+      'allure-playwright',
+      {
+        resultsDir: 'allure-results',
+        detail: true,
+        suiteTitle: false,
+      },
+    ],
   ],
 
   use: {
@@ -38,27 +43,27 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     actionTimeout: 15_000,
-    navigationTimeout: 30_000
+    navigationTimeout: 30_000,
   },
 
   projects: [
     {
       name: 'chromium',
       use: {
-        ...devices['Desktop Chrome']
-      }
+        ...devices['Desktop Chrome'],
+      },
     },
     {
       name: 'firefox',
       use: {
-        ...devices['Desktop Firefox']
-      }
+        ...devices['Desktop Firefox'],
+      },
     },
     {
       name: 'webkit',
       use: {
-        ...devices['Desktop Safari']
-      }
-    }
-  ]
+        ...devices['Desktop Safari'],
+      },
+    },
+  ],
 });

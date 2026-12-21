@@ -1,25 +1,24 @@
+import tseslint from 'typescript-eslint';
+import globals from 'globals';
+import prettier from 'eslint-config-prettier';
 
-const tseslint = require('typescript-eslint');
-const globals = require('globals');
-const prettier = require('eslint-config-prettier');
-
-module.exports = tseslint.config(
+export default tseslint.config(
   {
     ignores: [
       'node_modules/**',
       'playwright-report/**',
       'allure-results/**',
       'allure-report/**',
-      'test-results/**'
-    ]
+      'test-results/**',
+    ],
   },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.ts'],
     languageOptions: {
       globals: {
-        ...globals.node
-      }
+        ...globals.node,
+      },
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
@@ -27,10 +26,10 @@ module.exports = tseslint.config(
       '@typescript-eslint/no-unused-vars': [
         'error',
         {
-          argsIgnorePattern: '^_'
-        }
-      ]
-    }
+          argsIgnorePattern: '^_',
+        },
+      ],
+    },
   },
-  prettier
+  prettier,
 );

@@ -1,50 +1,65 @@
-Execution Guide
-Local Execution
+# Execution Guide
 
-Install dependencies:
+## Setup
 
-bash
+```bash
 npm ci
-npx playwright install
+npx playwright install --with-deps
+cp .env.example .env
+```
 
+Run commands from the repository root.
 
-Configure environment variables in .env.
+## Local execution
 
-Execute UI Tests
-bash
+```bash
+npm test
 npm run test:ui
-
-Execute API Tests
-bash
 npm run test:api
-
-Execute Smoke Tests
-bash
+npm run test:integration
 npm run test:smoke
-
-Execute Regression Tests
-bash
 npm run test:regression
+npm run test:parallel
+```
 
-Browser Execution
-bash
+## Browser execution
+
+```bash
 npm run test:chromium
 npm run test:firefox
 npm run test:webkit
+npx playwright test --project=chromium tests/api/users.spec.ts
+```
 
-Debugging
-bash
+## Debugging
+
+```bash
 npm run test:debug
+npx playwright test --grep "should retrieve a user"
+npx playwright show-trace test-results/<failure-directory>/trace.zip
+```
 
-Reports
-bash
+## Reports
+
+```bash
 npm run report:html
 npm run test:allure
 npm run test:allure:open
+```
 
-Troubleshooting
-Check environment configuration.
-Verify the application is accessible.
-Confirm browser binaries are installed.
-Review the Playwright trace for failed tests.
-Verify credentials and application-specific selectors.
+## Quality checks
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm run quality
+```
+
+## Troubleshooting
+
+- Check `.env` URLs and credentials.
+- Verify browser binaries with `npx playwright install --with-deps`.
+- Confirm the application/API is reachable.
+- Review Playwright HTML reports and retained traces.
+- Reproduce CI settings with `HEADLESS=true`, Chromium, and the same test command.

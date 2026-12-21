@@ -1,4 +1,3 @@
-
 import { faker } from '@faker-js/faker';
 
 export interface UserData {
@@ -12,7 +11,7 @@ export class TestDataFactory {
     return {
       name: faker.person.fullName(),
       email: faker.internet.email(),
-      username: faker.internet.username()
+      username: faker.internet.username(),
     };
   }
 }

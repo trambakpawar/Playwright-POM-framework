@@ -1,13 +1,7 @@
-
-import {
-  type APIRequestContext,
-  type APIResponse
-} from '@playwright/test';
+import { type APIRequestContext, type APIResponse } from '@playwright/test';
 
 export class ApiClient {
-  constructor(
-    protected readonly request: APIRequestContext
-  ) {}
+  constructor(protected readonly request: APIRequestContext) {}
 
   async get(path: string): Promise<APIResponse> {
     return this.request.get(path);

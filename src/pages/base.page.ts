@@ -1,4 +1,3 @@
-
 import { type Page, expect } from '@playwright/test';
 
 export abstract class BasePage {

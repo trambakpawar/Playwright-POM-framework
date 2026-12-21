@@ -1,9 +1,8 @@
-
 name: Nightly Automation
 
 on:
   schedule:
-    - cron: "30 18 * * 1-5"
+    - cron: '30 18 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -34,11 +33,12 @@ jobs:
       - name: Run tests
         run: npx playwright test --project=${{ matrix.browser }}
         env:
-          UI_BASE_URL: ${{ vars.UI_BASE_URL }}
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          TEST_ENV: qa
+          UI_BASE_URL: ${{ vars.UI_BASE_URL || 'https://example.com' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://jsonplaceholder.typicode.com' }}
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-          HEADLESS: "true"
+          HEADLESS: 'true'
 
       - name: Upload execution artifacts
         if: always()
