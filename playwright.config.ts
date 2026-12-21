@@ -18,14 +18,6 @@ export default defineConfig({
   outputDir: 'test-results',
 
   reporter: [
-    ['list'],
-    [
-      'html',
-      {
-        outputFolder: 'playwright-report',
-        open: 'never',
-      },
-    ],
     [
       'allure-playwright',
       {

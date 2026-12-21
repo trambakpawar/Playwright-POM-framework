@@ -46,7 +46,6 @@ jobs:
         with:
           name: nightly-${{ matrix.browser }}
           path: |
-            playwright-report/
             allure-results/
             test-results/
           retention-days: 14

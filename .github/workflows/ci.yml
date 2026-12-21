@@ -69,9 +69,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-reports
+          name: allure-results-and-test-evidence
           path: |
-            playwright-report/
             allure-results/
             test-results/
           retention-days: 14

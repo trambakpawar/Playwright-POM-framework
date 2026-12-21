@@ -49,13 +49,12 @@ jobs:
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           HEADLESS: 'true'
 
-      - name: Upload report
+      - name: Upload Allure results and test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: regression-report
+          name: regression-allure-results-and-test-evidence
           path: |
-            playwright-report/
             allure-results/
             test-results/
           retention-days: 30

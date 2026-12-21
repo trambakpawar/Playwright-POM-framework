@@ -8,14 +8,14 @@ A beginner-friendly UI, API, and integration test framework built with Playwrigh
 
 ## 1. Framework Overview
 
-The framework provides reusable fixtures, Page Objects, an API client, Zod response validation, test-data factories, HTML/Allure reports, and GitHub Actions pipelines. It is designed to keep test scenarios readable while centralizing browser, environment, authentication, and reporting behavior.
+The framework provides reusable fixtures, Page Objects, an API client, Zod response validation, test-data factories, Allure reporting, and GitHub Actions pipelines. It is designed to keep test scenarios readable while centralizing browser, environment, authentication, and reporting behavior.
 
 ## 2. Framework Objectives
 
 - Execute reliable UI, API, and integration tests.
 - Reuse browser pages, components, API clients, data, and fixtures.
 - Support local and CI execution with the same commands.
-- Produce screenshots, videos, traces, HTML reports, and Allure results on failure.
+- Produce Allure reports with screenshots, videos, and traces available as failure evidence.
 - Make test setup and extension understandable for beginner testers.
 
 ## 3. Technology Stack
@@ -30,7 +30,7 @@ The framework provides reusable fixtures, Page Objects, an API client, Zod respo
 | Faker.js        | Generated test data               |
 | Pino            | Structured logging                |
 | ESLint/Prettier | Code quality and formatting       |
-| Allure/HTML     | Reporting                         |
+| Allure          | Test reporting                    |
 | GitHub Actions  | CI/CD                             |
 
 ## 4. Prerequisites
@@ -99,7 +99,7 @@ Test specification
   -> Page Object or API client
   -> Playwright action/request
   -> assertion
-  -> HTML/Allure reports and failure artifacts
+  -> Allure report and failure evidence
 ```
 
 - Put application interactions in page objects/components or API classes.
@@ -124,7 +124,7 @@ C4Context
     System(framework, "Playwright Test Framework", "Runs UI, API, integration, smoke, and regression tests")
     System_Ext(application, "Application Under Test", "Web UI and REST API")
     System_Ext(github, "GitHub Actions", "Runs quality checks and test workflows")
-    System_Ext(reports, "Report Artifacts", "HTML, Allure, traces, screenshots, and videos")
+    System_Ext(reports, "Report Artifacts", "Allure results and failure evidence")
 
     Rel(tester, framework, "Configures and executes")
     Rel(developer, framework, "Runs and reviews")
@@ -196,7 +196,7 @@ flowchart LR
     Browser --> Application["Application under test"]
 
     Runner --> Config["Environment configuration"]
-    Runner --> Reports["HTML and Allure reports"]
+    Runner --> Reports["Allure report"]
     Runner --> Evidence["Screenshots, videos, and traces"]
 ```
 
@@ -357,7 +357,7 @@ Playwright creates fixtures lazily for tests that request them. Page and compone
 
 **Evidence and reporting**
 
-Playwright generates a list report, HTML report, Allure results, screenshots, videos, and traces. Failure evidence is stored in `test-results/`; generated reports are excluded from source control.
+Allure is the sole Playwright reporter and writes results to `allure-results/`. Generate and open the Allure report with the commands in [Reports and Debugging](#17-reports-and-debugging). Failure screenshots, videos, and traces are stored in `test-results/` as diagnostic evidence, not as separate reports.
 
 ### 8.4 Architecture Decision Records
 
@@ -410,25 +410,25 @@ Playwright generates a list report, HTML report, Allure results, screenshots, vi
 - **Why:** It integrates with repository branches and pull requests and supports dependency caching, artifacts, and matrix execution.
 - **Consequences:** Workflow commands and repository secrets must remain synchronized with local scripts.
 
-#### ADR-008: Retain multiple diagnostic formats
+#### ADR-008: Use Allure for test reporting
 
 - **Status:** Accepted
-- **Decision:** Provide list output, HTML, Allure, screenshots, videos, and traces.
-- **Why:** Fast terminal feedback is useful during development, while visual and trace evidence speeds up failure diagnosis.
-- **Consequences:** CI workflows upload artifacts and generated result folders must remain ignored.
+- **Decision:** Use Allure as the only test reporter and retain screenshots, videos, and traces as failure evidence.
+- **Why:** A single report format keeps local and CI test results consistent while preserving diagnostic details for failures.
+- **Consequences:** CI workflows upload Allure results and test evidence, and generated result folders must remain ignored.
 
 ### 8.5 Trade-Off Analysis
 
-| Decision                    | Benefit                                         | Cost or risk                                          | Mitigation                                                      |
-| --------------------------- | ----------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
-| Parallel execution          | Faster feedback and better resource usage       | Shared data or external state can cause interference  | Isolate tests and use generated data                            |
-| Multiple browser projects   | Detects cross-browser defects                   | Longer local and CI execution                         | Use API/smoke coverage first, then browser matrices             |
-| Page Object Model           | Encapsulated maintenance and readable tests     | Added abstraction and file navigation                 | Keep methods action-focused; do not duplicate assertions        |
-| Zod response validation     | Detects malformed API contracts                 | Requires maintenance as schemas change                | Keep schemas near API types and update with contract changes    |
-| CI retries                  | Reduces noise from known transient failures     | Can hide persistent defects and increase runtime      | Limit retries to CI and investigate repeated failures           |
-| Environment placeholders    | Framework runs safely for public API tests      | UI tests may be skipped                               | Configure real repository variables/secrets before UI execution |
-| Full HTML and Allure output | Strong diagnostics and reporting                | Disk usage and longer artifact handling               | Retain artifacts for 14-30 days and ignore generated folders    |
-| Shared API context fixture  | Correct request lifecycle and token propagation | Fixture complexity compared with direct request calls | Centralize auth and dispose the context in the fixture          |
+| Decision                   | Benefit                                         | Cost or risk                                          | Mitigation                                                      |
+| -------------------------- | ----------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| Parallel execution         | Faster feedback and better resource usage       | Shared data or external state can cause interference  | Isolate tests and use generated data                            |
+| Multiple browser projects  | Detects cross-browser defects                   | Longer local and CI execution                         | Use API/smoke coverage first, then browser matrices             |
+| Page Object Model          | Encapsulated maintenance and readable tests     | Added abstraction and file navigation                 | Keep methods action-focused; do not duplicate assertions        |
+| Zod response validation    | Detects malformed API contracts                 | Requires maintenance as schemas change                | Keep schemas near API types and update with contract changes    |
+| CI retries                 | Reduces noise from known transient failures     | Can hide persistent defects and increase runtime      | Limit retries to CI and investigate repeated failures           |
+| Environment placeholders   | Framework runs safely for public API tests      | UI tests may be skipped                               | Configure real repository variables/secrets before UI execution |
+| Allure report and evidence | Consistent reporting and useful failure details | Disk usage and artifact handling                      | Retain artifacts for 14-30 days and ignore generated folders    |
+| Shared API context fixture | Correct request lifecycle and token propagation | Fixture complexity compared with direct request calls | Centralize auth and dispose the context in the fixture          |
 
 ### 8.6 Execution Strategy
 
@@ -456,7 +456,7 @@ flowchart TD
     SmokeRegression --> Full["npm test"]
     Full --> Pass{"Pass?"}
     Pass -->|Yes| PR["Create pull request"]
-    Pass -->|No| Debug["Open HTML report and trace"]
+    Pass -->|No| Debug["Open Allure report and inspect trace"]
     Debug --> Fix["Fix test or application configuration"]
     Fix --> Quality
 ```
@@ -477,11 +477,11 @@ flowchart LR
     Browser --> Quality["TypeScript, ESLint, and Prettier"]
     Quality --> Execute{"Test selection"}
 
-    Execute -->|CI| Chromium["Chromium API tests"]
+    Execute -->|CI| Chromium["Chromium UI tests"]
     Execute -->|Regression| Selected["Selected environment and browser"]
     Execute -->|Nightly| Matrix["Chromium, Firefox, and WebKit matrix"]
 
-    Chromium --> Reports["Generate reports and evidence"]
+    Chromium --> Reports["Collect Allure results and evidence"]
     Selected --> Reports
     Matrix --> Reports
 
@@ -500,7 +500,7 @@ flowchart TD
     Type -->|API| Status["Response status and body"]
     Type -->|Both| Trace["Playwright trace"]
 
-    Screenshot --> Report["Playwright HTML report"]
+    Screenshot --> Report["Allure report"]
     Status --> Schema["Zod validation or endpoint error"]
     Trace --> Report
     Schema --> Report
@@ -543,7 +543,7 @@ flowchart TD
 **Failure handling**
 
 - Inspect terminal output first.
-- Open the Playwright HTML report.
+- Generate and open the Allure report.
 - Review screenshot, video, and trace for UI failures.
 - Review response status and Zod validation for API failures.
 - Reproduce with the same project and environment variables.
@@ -678,7 +678,7 @@ API tests do not require application credentials:
 npm run test:api -- --project=chromium
 ```
 
-Expected result: Playwright executes the scenarios in `tests/api/`; the HTML report is written to `playwright-report/`.
+Expected result: Playwright executes the scenarios in `tests/api/` and writes Allure results to `allure-results/`. Generate the report with `npm run test:allure`.
 
 ## 12. Test Execution Commands
 
@@ -755,20 +755,14 @@ Static JSON belongs in `test-data/`. Import static JSON only if it represents st
 
 ## 17. Reports and Debugging
 
-Open the HTML report:
-
-```bash
-npm run report:html
-```
-
-Generate and open Allure:
+Generate and open the Allure report:
 
 ```bash
 npm run test:allure
 npm run test:allure:open
 ```
 
-Failed tests collect screenshots, videos, and traces in `test-results/`. Open the HTML report, inspect the failure, then open the trace:
+Failed tests collect screenshots, videos, and traces in `test-results/` as diagnostic evidence. Review the failure in Allure, then open a trace when needed:
 
 ```bash
 npx playwright show-trace test-results/<failure-directory>/trace.zip
@@ -811,11 +805,43 @@ Create a pull request from the feature branch on GitHub. Keep commits small and 
 
 GitHub Actions workflows:
 
-| Workflow                                           | Trigger                    | Purpose                               |
-| -------------------------------------------------- | -------------------------- | ------------------------------------- |
-| [ci.yml](.github/workflows/ci.yml)                 | Push, pull request, manual | Quality checks and Chromium API tests |
-| [regression.yml](.github/workflows/regression.yml) | Manual                     | Select environment and browser        |
-| [scheduled.yml](.github/workflows/scheduled.yml)   | Weekdays 18:30 UTC, manual | Cross-browser matrix                  |
+| Workflow                                           | Trigger                    | Purpose                              |
+| -------------------------------------------------- | -------------------------- | ------------------------------------ |
+| [ci.yml](.github/workflows/ci.yml)                 | Push, pull request, manual | Quality checks and Chromium UI tests |
+| [regression.yml](.github/workflows/regression.yml) | Manual                     | Select environment and browser       |
+| [scheduled.yml](.github/workflows/scheduled.yml)   | Weekdays 18:30 UTC, manual | Cross-browser matrix                 |
+
+### Local preflight checks for GitHub Actions
+
+Before running the CI test cases locally, use Node.js 22 and install the locked dependencies from the repository root:
+
+```bash
+npm ci
+```
+
+The CI quality job runs these checks. They must pass before the Playwright test job runs:
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+```
+
+If formatting checks fail, format the workflow file and project, then rerun the checks:
+
+```bash
+npx prettier --write .github/workflows/ci.yml
+npm run format
+```
+
+`npm run format` runs `prettier --write .` for the whole project. Formatting commands modify files; `npm run format:check` only checks formatting, as in CI.
+
+The CI test job installs Chromium and runs the UI suite. To reproduce it locally:
+
+```bash
+npx playwright install --with-deps chromium
+npm run test:ui -- --project=chromium
+```
 
 Configure repository secrets and variables under **Settings → Secrets and variables → Actions**:
 
@@ -824,7 +850,7 @@ Configure repository secrets and variables under **Settings → Secrets and vari
 
 Never put credentials in workflow YAML or `.env.example`.
 
-After a run, open **Actions**, select the run, review the job log, and download its report artifacts.
+After a run, open **Actions**, select the run, review the job log, and download the Allure results and test evidence. To view an Allure report locally, run `npm run test:allure` followed by `npm run test:allure:open`.
 
 ## 21. Frequently Asked Questions
 

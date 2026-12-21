@@ -42,7 +42,6 @@ npx playwright show-trace test-results/<failure-directory>/trace.zip
 ## Reports
 
 ```bash
-npm run report:html
 npm run test:allure
 npm run test:allure:open
 ```
@@ -61,5 +60,5 @@ npm run quality
 - Check `.env` URLs and credentials.
 - Verify browser binaries with `npx playwright install --with-deps`.
 - Confirm the application/API is reachable.
-- Review Playwright HTML reports and retained traces.
+- Review the Allure report and retained traces.
 - Reproduce CI settings with `HEADLESS=true`, Chromium, and the same test command.

@@ -90,12 +90,11 @@ npx playwright test tests/api/users.spec.ts --project=chromium
 npm run test:debug
 ```
 
-Use the HTML report and trace output under `test-results/`.
+Review the Allure report and trace output under `test-results/`.
 
 ## Step 16: Analyze reports
 
 ```bash
-npm run report:html
 npm run test:allure
 npm run test:allure:open
 ```

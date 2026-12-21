@@ -23,9 +23,9 @@ Why Zod?
 
 Zod enables runtime validation of API response structures.
 
-Why Multiple Reporters?
+Why Allure?
 
-The Playwright HTML report provides native execution diagnostics, while Allure offers an additional presentation layer for test results.
+Allure is the sole test reporter, providing one consistent report format for local and CI runs. Screenshots, videos, and traces remain available as failure evidence.
 
 Why Environment Variables?
 
