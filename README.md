@@ -162,7 +162,7 @@ flowchart TD
 The project follows a modular directory structure to maintain separation between framework infrastructure and business test scenarios.
 
 ```text
-playwright-typescript-enterprise-framework/
+playwrightPOM/
 │
 ├── .github/
 │   └── workflows/
@@ -265,9 +265,9 @@ Before setting up the framework, install the following:
 ### Step 1: Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/playwright-typescript-enterprise-framework.git
+git clone https://github.com/YOUR_USERNAME/playwrightPOM.git
 
-cd playwright-typescript-enterprise-framework
+cd playwrightPOM
 ```
 
 ### Step 2: Install dependencies
