@@ -1,0 +1,11 @@
+
+{
+  "validUser": {
+    "username": "test@example.com",
+    "password": "replace-with-test-secret"
+  },
+  "invalidUser": {
+    "username": "invalid@example.com",
+    "password": "invalid-password"
+  }
+}
