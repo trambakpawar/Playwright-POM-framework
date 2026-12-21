@@ -22,7 +22,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "quality": "npm run typecheck && npm run lint && npm run format:check"
+    "quality": "npm run typecheck && npm run lint && npm run format:check",
+    "format:fix": "npx prettier --write .",
+    "verify": "npm run typecheck && npm run lint && npm run format:fix && npm run format:check && npx playwright test --list",
+    "verify:ui": "npm run verify && npm run test:ui -- --project=chromium"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
