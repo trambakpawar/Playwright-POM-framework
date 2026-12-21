@@ -109,6 +109,539 @@ Test specification
 
 See [architecture.md](docs/architecture.md) and [design-decisions.md](docs/design-decisions.md).
 
+### 8.1 High-Level Architecture
+
+The framework is organized as a layered automation platform. Test specifications express user or API behavior, while fixtures and framework modules supply browser and request capabilities.
+
+#### System Context Diagram
+
+```mermaid
+C4Context
+    title Playwright Automation Framework - System Context
+
+    Person(tester, "Automation Tester", "Creates, maintains, and executes test scenarios")
+    Person(developer, "Software Developer", "Reviews CI failures and application behavior")
+    System(framework, "Playwright Test Framework", "Runs UI, API, integration, smoke, and regression tests")
+    System_Ext(application, "Application Under Test", "Web UI and REST API")
+    System_Ext(github, "GitHub Actions", "Runs quality checks and test workflows")
+    System_Ext(reports, "Report Artifacts", "HTML, Allure, traces, screenshots, and videos")
+
+    Rel(tester, framework, "Configures and executes")
+    Rel(developer, framework, "Runs and reviews")
+    Rel(github, framework, "Triggers")
+    Rel(framework, application, "Automates browser and HTTP requests")
+    Rel(framework, reports, "Publishes")
+```
+
+#### Container and Package Diagram
+
+```mermaid
+flowchart TB
+    subgraph Source["Source Repository"]
+        subgraph Tests["Test Layer"]
+            UI["tests/ui"]
+            API["tests/api"]
+            Integration["tests/integration"]
+        end
+
+        subgraph Framework["Framework Infrastructure"]
+            Fixtures["src/fixtures"]
+            Pages["src/pages"]
+            Components["src/components"]
+            ApiLayer["src/api"]
+            Schemas["src/schemas"]
+            Config["src/config"]
+            Utils["src/utils"]
+        end
+
+        subgraph Delivery["Delivery and Documentation"]
+            Workflows[".github/workflows"]
+            Docs["docs/"]
+            Readme["README.md"]
+        end
+    end
+
+    UI --> Fixtures
+    API --> Fixtures
+    Integration --> Fixtures
+    Fixtures --> Pages
+    Fixtures --> Components
+    Fixtures --> ApiLayer
+    Pages --> Components
+    ApiLayer --> Schemas
+    Fixtures --> Config
+    Fixtures --> Utils
+    Workflows --> Tests
+    Workflows --> Config
+```
+
+```mermaid
+flowchart LR
+    Developer["Developer or CI pipeline"] --> Runner["Playwright Test runner"]
+    Runner --> UIFlow["UI test suite"]
+    Runner --> APIFlow["API test suite"]
+    Runner --> IntegrationFlow["Integration test suite"]
+
+    UIFlow --> Fixtures["Custom fixtures"]
+    APIFlow --> Fixtures
+    IntegrationFlow --> Fixtures
+
+    Fixtures --> Pages["Page Objects"]
+    Fixtures --> Components["Reusable components"]
+    Fixtures --> ApiClients["API clients"]
+
+    Pages --> Browser["Chromium / Firefox / WebKit"]
+    Components --> Browser
+    ApiClients --> Api["Application REST API"]
+    Browser --> Application["Application under test"]
+
+    Runner --> Config["Environment configuration"]
+    Runner --> Reports["HTML and Allure reports"]
+    Runner --> Evidence["Screenshots, videos, and traces"]
+```
+
+**Responsibilities**
+
+| Area                   | Responsibility                                                  |
+| ---------------------- | --------------------------------------------------------------- |
+| `tests/`               | Scenario intent, test grouping, tags, and assertions            |
+| `src/fixtures/`        | Dependency injection and resource setup/cleanup                 |
+| `src/pages/`           | Page-specific locators and interactions                         |
+| `src/components/`      | Shared UI regions used across pages                             |
+| `src/api/`             | HTTP operations and endpoint-specific methods                   |
+| `src/schemas/`         | Runtime response contracts                                      |
+| `src/config/`          | Environment and secret-derived configuration                    |
+| `src/utils/`           | Shared data generation and logging                              |
+| `playwright.config.ts` | Projects, browser behavior, retries, reporters, and diagnostics |
+| `.github/workflows/`   | CI, manual regression, and scheduled execution                  |
+
+### 8.2 Low-Level Architecture
+
+The following diagram shows one browser test and one API test through the framework implementation.
+
+#### Fixture and Dependency Diagram
+
+```mermaid
+classDiagram
+    class TestFixture {
+        +loginPage
+        +header
+        +usersApi
+        +apiContext
+    }
+
+    class BasePage {
+        <<abstract>>
+        #page
+        +navigate(path)
+        +waitForPageLoad()
+        +expectTitle(title)
+        +getCurrentUrl()
+    }
+
+    class LoginPage {
+        +usernameInput
+        +passwordInput
+        +loginButton
+        +login(username, password)
+    }
+
+    class HeaderComponent {
+        +header
+        +expectVisible()
+    }
+
+    class ApiClient {
+        #request
+        +get(path)
+        +post(path, data)
+        +put(path, data)
+        +patch(path, data)
+        +delete(path)
+    }
+
+    class UsersApi {
+        +getUser(userId)
+        +getUsers()
+        +createUser(data)
+    }
+
+    class Environment {
+        +UI_BASE_URL
+        +API_BASE_URL
+        +TEST_ENV
+        +TEST_USERNAME
+        +TEST_PASSWORD
+        +API_TOKEN
+        +HEADLESS
+    }
+
+    BasePage <|-- LoginPage
+    ApiClient <|-- UsersApi
+    TestFixture --> LoginPage
+    TestFixture --> HeaderComponent
+    TestFixture --> UsersApi
+    TestFixture --> Environment
+```
+
+```mermaid
+sequenceDiagram
+    participant Spec as Test specification
+    participant Fixture as test.fixture
+    participant Page as LoginPage
+    participant Browser as Playwright browser
+    participant App as Application
+
+    Spec->>Fixture: Request loginPage
+    Fixture->>Page: Instantiate with Page
+    Spec->>Page: navigate(path)
+    Page->>Browser: goto(path)
+    Browser->>App: HTTP navigation
+    App-->>Browser: HTML response
+    Spec->>Page: login(username, password)
+    Page->>Browser: Fill and click
+    Browser->>App: Form submission
+    Spec->>Browser: Assert resulting URL or state
+```
+
+```mermaid
+sequenceDiagram
+    participant Spec as Test specification
+    participant Fixture as test.fixture
+    participant Users as UsersApi
+    participant Client as ApiClient
+    participant Context as APIRequestContext
+    participant API as REST API
+    participant Zod as Zod schema
+
+    Spec->>Fixture: Request usersApi
+    Fixture->>Context: Create request context
+    Context->>Context: Configure baseURL and optional bearer token
+    Fixture->>Users: Instantiate UsersApi
+    Spec->>Users: getUser(id)
+    Users->>Client: get("/users/{id}")
+    Client->>Context: GET request
+    Context->>API: HTTP request
+    API-->>Context: HTTP response
+    Context-->>Client: APIResponse
+    Client-->>Spec: APIResponse
+    Spec->>Zod: Parse response body
+    Zod-->>Spec: Validated data or validation errors
+    Spec->>Fixture: Dispose request context after test
+```
+
+### 8.3 Framework Design Documentation
+
+**Test package model**
+
+- `tests/ui/` contains browser behavior.
+- `tests/api/` contains REST endpoint behavior.
+- `tests/integration/` contains combined API/UI scenarios.
+- Test names describe behavior and may include `@smoke` or `@regression`.
+
+**Fixture lifecycle**
+
+Playwright creates fixtures lazily for tests that request them. Page and component fixtures remain scoped to the test worker, while `apiContext` creates a request context and disposes it after `use(context)` completes.
+
+**Page Object model**
+
+`BasePage` supplies shared navigation and page-state helpers. Specialized classes such as `LoginPage` own locators and interaction methods. `HeaderComponent` represents a reusable page region.
+
+**API abstraction**
+
+`ApiClient` contains common HTTP verbs. Application-specific wrappers such as `UsersApi` expose domain endpoints, keeping request mechanics out of specifications.
+
+**Configuration model**
+
+`environment.config.ts` loads `.env`, validates URLs and supported environment names with Zod, and exposes typed configuration to fixtures and tests. `.env` is local and must not be committed.
+
+**Evidence and reporting**
+
+Playwright generates a list report, HTML report, Allure results, screenshots, videos, and traces. Failure evidence is stored in `test-results/`; generated reports are excluded from source control.
+
+### 8.4 Architecture Decision Records
+
+#### ADR-001: Use Playwright Test
+
+- **Status:** Accepted
+- **Decision:** Use Playwright Test instead of adding a separate UI or API runner.
+- **Why:** It provides browser/API contexts, fixtures, assertions, parallelism, retries, projects, traces, videos, and reporters in one runner.
+- **Consequences:** The framework follows Playwright APIs and configuration conventions.
+
+#### ADR-002: Use TypeScript
+
+- **Status:** Accepted
+- **Decision:** Implement framework code and tests in strict TypeScript.
+- **Why:** Static types improve refactoring, editor feedback, and contracts between fixtures, page objects, API clients, and tests.
+- **Consequences:** Source must pass `tsc --noEmit`; `any` is prohibited by ESLint.
+
+#### ADR-003: Use Page Objects and components
+
+- **Status:** Accepted
+- **Decision:** Encapsulate UI locators and interactions in Page Objects and components.
+- **Why:** This separates application interaction details from test intent and limits selector maintenance.
+- **Consequences:** Test specifications should use page/component methods rather than duplicate Playwright locator chains.
+
+#### ADR-004: Use typed Playwright fixtures
+
+- **Status:** Accepted
+- **Decision:** Declare framework dependencies in `test.extend()` and expose only typed fixtures.
+- **Why:** Fixtures provide isolation, lazy setup, cleanup, and dependency reuse without global state.
+- **Consequences:** New shared resources should be added to `FrameworkFixtures` and registered in `test.fixture.ts`.
+
+#### ADR-005: Use Zod for API response contracts
+
+- **Status:** Accepted
+- **Decision:** Use Zod to validate relevant API response shapes at runtime.
+- **Why:** API responses are external data and should not be trusted solely based on TypeScript types.
+- **Consequences:** Contract changes require deliberate schema and test updates.
+
+#### ADR-006: Use environment variables and a Zod schema
+
+- **Status:** Accepted
+- **Decision:** Configure environments through `.env` locally and repository variables/secrets in CI.
+- **Why:** This avoids environment-specific code and credentials in the repository.
+- **Consequences:** Required URLs must be valid and secrets must be configured in GitHub Actions for dependent scenarios.
+
+#### ADR-007: Use GitHub Actions
+
+- **Status:** Accepted
+- **Decision:** Use GitHub Actions for push, pull-request, manual, and scheduled execution.
+- **Why:** It integrates with repository branches and pull requests and supports dependency caching, artifacts, and matrix execution.
+- **Consequences:** Workflow commands and repository secrets must remain synchronized with local scripts.
+
+#### ADR-008: Retain multiple diagnostic formats
+
+- **Status:** Accepted
+- **Decision:** Provide list output, HTML, Allure, screenshots, videos, and traces.
+- **Why:** Fast terminal feedback is useful during development, while visual and trace evidence speeds up failure diagnosis.
+- **Consequences:** CI workflows upload artifacts and generated result folders must remain ignored.
+
+### 8.5 Trade-Off Analysis
+
+| Decision                    | Benefit                                         | Cost or risk                                          | Mitigation                                                      |
+| --------------------------- | ----------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| Parallel execution          | Faster feedback and better resource usage       | Shared data or external state can cause interference  | Isolate tests and use generated data                            |
+| Multiple browser projects   | Detects cross-browser defects                   | Longer local and CI execution                         | Use API/smoke coverage first, then browser matrices             |
+| Page Object Model           | Encapsulated maintenance and readable tests     | Added abstraction and file navigation                 | Keep methods action-focused; do not duplicate assertions        |
+| Zod response validation     | Detects malformed API contracts                 | Requires maintenance as schemas change                | Keep schemas near API types and update with contract changes    |
+| CI retries                  | Reduces noise from known transient failures     | Can hide persistent defects and increase runtime      | Limit retries to CI and investigate repeated failures           |
+| Environment placeholders    | Framework runs safely for public API tests      | UI tests may be skipped                               | Configure real repository variables/secrets before UI execution |
+| Full HTML and Allure output | Strong diagnostics and reporting                | Disk usage and longer artifact handling               | Retain artifacts for 14-30 days and ignore generated folders    |
+| Shared API context fixture  | Correct request lifecycle and token propagation | Fixture complexity compared with direct request calls | Centralize auth and dispose the context in the fixture          |
+
+### 8.6 Execution Strategy
+
+#### Local Execution Diagram
+
+```mermaid
+flowchart TD
+    Start["Developer change"] --> Quality["npm run quality"]
+    Quality --> Typecheck["TypeScript validation"]
+    Quality --> Lint["ESLint validation"]
+    Quality --> Format["Prettier validation"]
+
+    Typecheck --> Focused["Run changed test file"]
+    Lint --> Focused
+    Format --> Focused
+
+    Focused --> Suite{"Affected suite"}
+    Suite -->|UI| UI["npm run test:ui"]
+    Suite -->|API| API["npm run test:api"]
+    Suite -->|Integration| Integration["npm run test:integration"]
+
+    UI --> SmokeRegression["Run smoke or regression"]
+    API --> SmokeRegression
+    Integration --> SmokeRegression
+    SmokeRegression --> Full["npm test"]
+    Full --> Pass{"Pass?"}
+    Pass -->|Yes| PR["Create pull request"]
+    Pass -->|No| Debug["Open HTML report and trace"]
+    Debug --> Fix["Fix test or application configuration"]
+    Fix --> Quality
+```
+
+#### CI/CD Execution Diagram
+
+```mermaid
+flowchart LR
+    Push["Push or pull request"] --> CI["Playwright CI workflow"]
+    Dispatch["Manual dispatch"] --> Regression["Full Regression workflow"]
+    Schedule["Scheduled trigger"] --> Nightly["Nightly workflow"]
+
+    CI --> Install["npm ci"]
+    Regression --> Install
+    Nightly --> Install
+
+    Install --> Browser["Install target browser"]
+    Browser --> Quality["TypeScript, ESLint, and Prettier"]
+    Quality --> Execute{"Test selection"}
+
+    Execute -->|CI| Chromium["Chromium API tests"]
+    Execute -->|Regression| Selected["Selected environment and browser"]
+    Execute -->|Nightly| Matrix["Chromium, Firefox, and WebKit matrix"]
+
+    Chromium --> Reports["Generate reports and evidence"]
+    Selected --> Reports
+    Matrix --> Reports
+
+    Reports --> Status{"Test status"}
+    Status -->|Pass| Success["Green CI status"]
+    Status -->|Fail| Upload["Upload failure artifacts"]
+    Upload --> Logs["Developer reviews logs and reports"]
+```
+
+#### Failure and Diagnostic Diagram
+
+```mermaid
+flowchart TD
+    Failure["Test failure"] --> Type{"Failure category"}
+    Type -->|UI| Screenshot["Screenshot and video"]
+    Type -->|API| Status["Response status and body"]
+    Type -->|Both| Trace["Playwright trace"]
+
+    Screenshot --> Report["Playwright HTML report"]
+    Status --> Schema["Zod validation or endpoint error"]
+    Trace --> Report
+    Schema --> Report
+    Report --> Reproduce["Reproduce locally"]
+    Reproduce --> Cause{"Root cause"}
+    Cause -->|Locator| PageObject["Update Page Object or component"]
+    Cause -->|Endpoint| ApiClass["Update API wrapper or schema"]
+    Cause -->|Environment| Config["Update environment or secret"]
+    Cause -->|Flaky timing| Sync["Improve synchronization and isolation"]
+    PageObject --> Verify["Run focused and regression tests"]
+    ApiClass --> Verify
+    Config --> Verify
+    Sync --> Verify
+```
+
+**Local feedback tiers**
+
+1. Run `npm run typecheck`, `npm run lint`, and `npm run format:check`.
+2. Run the changed test file.
+3. Run its suite (`test:api`, `test:ui`, or `test:integration`).
+4. Run smoke or regression coverage.
+5. Run all configured projects before a pull request.
+
+**Suite strategy**
+
+- **Smoke:** Critical API and login paths.
+- **Regression:** Broader API validation and navigation behavior.
+- **API:** Fast and deterministic public/target API validation.
+- **Integration:** Cross-layer scenarios.
+- **Cross-browser:** Chromium, Firefox, and WebKit.
+
+**CI strategy**
+
+- Pull requests and pushes run static quality checks and Chromium API tests.
+- Manual regression selects environment and browser.
+- Scheduled execution runs Chromium, Firefox, and WebKit in a matrix.
+- CI retries eligible transient failures twice and uses two workers.
+- Artifacts are uploaded even when a job fails.
+
+**Failure handling**
+
+- Inspect terminal output first.
+- Open the Playwright HTML report.
+- Review screenshot, video, and trace for UI failures.
+- Review response status and Zod validation for API failures.
+- Reproduce with the same project and environment variables.
+
+## 8.7 Coding Standards
+
+- Enable and preserve strict TypeScript settings.
+- Do not use `any`; handle unknown API bodies explicitly.
+- Use descriptive test names and test title tags.
+- Keep test bodies focused on setup, behavior, and assertions.
+- Put application locators in Page Objects or components.
+- Put endpoint operations in API wrappers.
+- Reuse fixtures for browser and API resources.
+- Prefer role and label locators over CSS/XPath selectors.
+- Do not hardcode credentials or environment-specific values.
+- Use `expect` for assertions and Zod for API response contract checks.
+- Keep tests independent and parallel-safe.
+- Use generated or static test data; do not depend on mutable shared state.
+- Format source with Prettier and validate it with ESLint.
+- Keep code changes small and run the focused test before the full suite.
+
+**Naming conventions**
+
+- Files: `*.page.ts`, `*.component.ts`, `*.api.ts`, `*.spec.ts`, `*.schema.ts`.
+- Classes: PascalCase, such as `LoginPage` or `UsersApi`.
+- Methods: lower camelCase and action-oriented, such as `login()` or `getUser()`.
+- Fixtures: lower camelCase, such as `loginPage`, `usersApi`, or `apiContext`.
+- Tags: lowercase suite tags such as `@smoke` and `@regression`.
+
+**Definition of done**
+
+Before merging changes, run:
+
+```bash
+npm run quality
+npx playwright test tests/api --project=chromium
+```
+
+Add the relevant browser/UI suite when UI behavior changed.
+
+### 8.8 Maintenance Strategy
+
+- **Dependencies:** Review `package.json` and `package-lock.json` together. Use `npm ci` for CI and `npm install` only for intentional dependency updates.
+- **Browsers:** Run `npx playwright install --with-deps` after Playwright upgrades.
+- **Locators:** When an application UI changes, update Page Objects/components before the test assertion.
+- **API contracts:** Update Zod schemas and endpoint wrappers together when response contracts change.
+- **Environments:** Add new environment values to `.env.example`, Zod validation, fixture usage, and CI workflow configuration.
+- **Secrets:** Rotate repository secrets without changing source code and never commit `.env`.
+- **Reports:** Remove or rotate old generated directories and uploaded artifacts according to retention policy.
+- **Flaky tests:** Reproduce locally, collect a trace, inspect the failing application state, fix isolation or synchronization, and only then adjust retries/timeouts.
+- **Dependencies and security:** Run `npm audit` after dependency updates and evaluate breaking changes before force-fixing packages.
+- **Documentation:** Update this README and `docs/` whenever architecture, commands, workflow triggers, configuration, or conventions change.
+- **Git hygiene:** Do not commit `node_modules`, `.env`, reports, `test-results`, traces, or Allure output.
+
+#### Maintenance and Ownership Diagram
+
+```mermaid
+flowchart TB
+    subgraph Test["Test Maintenance"]
+        TestChange["Scenario changes"]
+        Spec["Update tests/*.spec.ts"]
+        Locator["Update Page Object or component"]
+        Api["Update API wrapper or Zod schema"]
+        TestChange --> Spec
+        TestChange --> Locator
+        TestChange --> Api
+    end
+
+    subgraph Infra["Framework Maintenance"]
+        Dependency["Dependency update"]
+        ConfigChange["Environment or secret change"]
+        Reporter["Reporter or browser change"]
+        Lock["Update package-lock.json"]
+        Env["Update Zod and .env.example"]
+        Playwright["Update playwright.config.ts"]
+        Dependency --> Lock
+        ConfigChange --> Env
+        Reporter --> Playwright
+    end
+
+    subgraph CI["CI Maintenance"]
+        Workflow["Update workflow"]
+        Trigger["Push, PR, schedule, or dispatch"]
+        Artifact["Update report artifacts"]
+        Workflow --> Trigger
+        Workflow --> Artifact
+    end
+
+    Spec --> Quality["npm run quality"]
+    Locator --> Quality
+    Api --> Quality
+    Lock --> Quality
+    Env --> Quality
+    Playwright --> Quality
+    Quality --> Execute["Run focused and cross-browser tests"]
+    Execute --> Workflow
+```
+
 ## 9. Environment and Credential Configuration
 
 Edit `.env`:
