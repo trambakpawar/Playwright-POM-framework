@@ -1,0 +1,36 @@
+name: Reusable Environment Tests
+
+on:
+  workflow_call:
+    inputs:
+      target_environment:
+        description: Target environment
+        required: true
+        type: string
+
+      suites:
+        description: Test suites
+        required: true
+        type: string
+
+jobs:
+  execute-tests:
+    runs-on: ubuntu-latest
+
+    environment: ${{ inputs.target_environment }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Execute tests
+        run: npm run test:ui

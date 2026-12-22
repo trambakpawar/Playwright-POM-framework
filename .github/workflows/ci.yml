@@ -45,7 +45,7 @@ jobs:
     name: DEV Environment
     needs: quality
 
-    uses: ./.github/workflows/reusable-tests.yml
+    uses: ./.github/workflows/reusable.yml
 
     with:
       target_environment: DEV
@@ -58,7 +58,7 @@ jobs:
     name: SIT Environment
     needs: dev-tests
 
-    uses: ./.github/workflows/reusable-tests.yml
+    uses: ./.github/workflows/reusable.yml
 
     with:
       target_environment: SIT
@@ -71,7 +71,7 @@ jobs:
     name: UAT Environment
     needs: sit-tests
 
-    uses: ./.github/workflows/reusable-tests.yml
+    uses: ./.github/workflows/reusable.yml
 
     with:
       target_environment: UAT
@@ -90,7 +90,7 @@ jobs:
 
     needs: uat-tests
 
-    uses: ./.github/workflows/reusable-tests.yml
+    uses: ./.github/workflows/reusable.yml
 
     with:
       target_environment: PROD
