@@ -1,5 +1,20 @@
 # Beginner End-to-End Usage Guide
 
+## Learning path
+
+```mermaid
+flowchart TD
+    A[Install Node.js and dependencies] --> B[Configure local environment]
+    B --> C[Run quality checks]
+    C --> D[Run a focused UI test]
+    D --> E{Test passes?}
+    E -- Yes --> F[Review report and trace]
+    E -- No --> G[Debug and fix the test]
+    G --> D
+    F --> H[Create branch and open pull request]
+    H --> I[Review CI results]
+```
+
 ## Step 1: Understand the framework
 
 The framework tests web UI behavior, REST APIs, and combined API/UI scenarios with Playwright Test and TypeScript.
@@ -21,9 +36,9 @@ Open the original GitHub repository and select **Fork**. The fork belongs to you
 ## Step 4: Clone your fork
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/PlaywrightPOM.git
-cd PlaywrightPOM
-git remote add upstream https://github.com/trambak1912/PlaywrightPOM.git
+git clone https://github.com/YOUR_USERNAME/Playwright-POM-framework.git
+cd Playwright-POM-framework
+git remote add upstream https://github.com/trambakpawar/Playwright-POM-framework.git
 ```
 
 ## Step 5: Open the project
@@ -49,39 +64,39 @@ Set `UI_BASE_URL`, `API_BASE_URL`, and UI/API credentials where required. Do not
 
 ## Step 8: Run the existing suite
 
-Start with API tests:
+Run the UI tests that are currently included in this repository:
 
 ```bash
-npm run test:api -- --project=chromium
+npm run test:ui -- --project=chromium
 ```
 
 ## Step 9: Understand the flow
 
-Read `tests/api/users.spec.ts`, then `src/fixtures/test.fixture.ts`, `src/api/users.api.ts`, and `src/api/api-client.ts`.
+Read `tests/ui/directory.spec.ts`, then `src/fixtures/test.fixture.ts`, `src/pages/directory.page.ts`, and `src/pages/base.page.ts`.
 
 ## Step 10: Locate an existing test
 
-Open `tests/ui/login.spec.ts` to see a UI scenario or `tests/api/users.spec.ts` to see API validation.
+Open `tests/ui/login.spec.ts` or `tests/ui/directory.spec.ts` to see the current UI scenarios. API client examples are in `src/api/`; add API scenarios under `tests/api/`.
 
 ## Step 11: Understand dependencies
 
 - Login scenarios use `loginPage`.
 - Header scenarios use `header`.
-- API scenarios use `usersApi`.
+- API scenarios can use `usersApi` from the shared fixture.
 - Dynamic data comes from `TestDataFactory`.
 
 ## Step 12: Update an existing test
 
-Change assertion values or scenario data in the test file. For selector or interaction changes, update `src/pages/login.page.ts` or `src/components/header.component.ts`.
+Change assertion values or scenario data in the test file. For selector or interaction changes, update the relevant page object, such as `src/pages/login.page.ts` or `src/pages/directory.page.ts`, or a shared component.
 
 ## Step 13: Create a new test
 
-Create a `.spec.ts` file under the matching suite. Reuse existing fixtures and page/API classes. Add `@smoke` or `@regression` to the title when grouping is intended.
+Create a `.spec.ts` file under `tests/ui/`; create `tests/api/` or `tests/integration/` when adding those suites. Reuse existing fixtures and page/API classes. Add `@smoke` or `@regression` to the title when grouping is intended.
 
 ## Step 14: Run the modified test
 
 ```bash
-npx playwright test tests/api/users.spec.ts --project=chromium
+npx playwright test tests/ui/directory.spec.ts --project=chromium
 ```
 
 ## Step 15: Debug failures
@@ -134,7 +149,7 @@ Open your fork on GitHub, select **Compare & pull request**, describe the change
 
 ## Step 22: Observe CI
 
-The Playwright CI workflow runs quality checks and Chromium API tests on pushes and pull requests.
+The GitHub Actions workflow runs quality checks followed by UI, API, regression, and end-to-end jobs. See the [CI/CD section](../README.md#23-cicd-integration) for triggers, setup, and artifacts.
 
 ## Step 23: Resolve pipeline failures
 

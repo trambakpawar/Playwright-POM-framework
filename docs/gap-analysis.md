@@ -1,5 +1,19 @@
 # Framework Gap Analysis
 
+## Improvement flow
+
+```mermaid
+flowchart LR
+    A[Review current implementation] --> B[Identify a concrete gap]
+    B --> C[Assess impact and priority]
+    C --> D[Choose a focused improvement]
+    D --> E[Implement and update documentation]
+    E --> F[Validate with targeted checks]
+    F --> G{Gap addressed?}
+    G -- No --> D
+    G -- Yes --> H[Record the completed state]
+```
+
 | Component          | Existing implementation                 | Identified gap                                      | Improvement                                               | Priority |
 | ------------------ | --------------------------------------- | --------------------------------------------------- | --------------------------------------------------------- | -------- |
 | Dependency lock    | package manifest and lock existed       | Lock file was out of sync                           | Regenerated with `npm install`; CI uses `npm ci`          | Critical |
