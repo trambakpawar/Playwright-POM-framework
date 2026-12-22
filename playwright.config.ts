@@ -49,7 +49,7 @@ export default defineConfig({
     },
     {
       name: 'chromium',
-      testMatch: /tests\/(ui|integration)\/.*\.spec\.ts/,
+      testMatch: /tests\/(ui|integration|e2e|regression)\/.*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         storageState: hasAuthCredentials
