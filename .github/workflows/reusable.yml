@@ -55,8 +55,7 @@ jobs:
       - name: Execute Playwright Tests
         run: npm run test:${{ matrix.suite }} -- --project=chromium
         env:
-          TEST_ENV: ${{ inputs.target_environment }}
-
+          TEST_ENV: ${{ fromJSON('{"DEV":"dev","SIT":"qa","UAT":"staging","PROD":"prod"}')[inputs.target_environment] }}
           UI_BASE_URL: ${{ vars.BASE_URL }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           BASE_URL: ${{ vars.BASE_URL }}
