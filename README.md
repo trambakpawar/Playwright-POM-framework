@@ -668,7 +668,7 @@ For the real application:
 
 ## 10. Browser Configuration
 
-All supported Playwright projects are in `playwright.config.ts`: Chromium, Firefox, and WebKit. `HEADLESS=true` is the default. Set `HEADLESS=false` for a headed browser. CI overrides local behavior with retries and two workers.
+All supported Playwright projects are in `playwright.config.ts`: Chromium, Firefox, and WebKit. `HEADLESS=true` is the default. Set `HEADLESS=false` for a headed browser. CI overrides local behavior with retries and eight workers.
 
 ## 11. First Test
 
@@ -803,13 +803,57 @@ Create a pull request from the feature branch on GitHub. Keep commits small and 
 
 ## 20. CI/CD
 
-GitHub Actions workflows:
+This repository includes two CI options:
 
-| Workflow                                           | Trigger                    | Purpose                              |
-| -------------------------------------------------- | -------------------------- | ------------------------------------ |
-| [ci.yml](.github/workflows/ci.yml)                 | Push, pull request, manual | Quality checks and Chromium UI tests |
-| [regression.yml](.github/workflows/regression.yml) | Manual                     | Select environment and browser       |
-| [scheduled.yml](.github/workflows/scheduled.yml)   | Weekdays 18:30 UTC, manual | Cross-browser matrix                 |
+| CI provider      | Configuration                                      | When it runs                                                                                  |
+| ---------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| GitHub Actions   | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Push or pull request to `main`/`develop`, or manual dispatch from the GitHub Actions tab      |
+| Jenkins          | [Jenkinsfile](Jenkinsfile)                           | When the Jenkins Pipeline or Multibranch Pipeline job is started; triggers are configured in Jenkins |
+
+### GitHub Actions: `ci.yml`
+
+The workflow runs on GitHub-hosted `ubuntu-latest` runners using Node.js 22, `npm ci`, and an npm dependency cache. Its jobs are chained with `needs`, so a failure blocks the following stages:
+
+1. **Code Quality (`quality`)** — runs TypeScript validation, ESLint, and Prettier checks.
+2. **UI Tests (`ui-tests`)** — installs Chromium and its Linux dependencies, then runs `npm run test:ui -- --project=chromium`.
+3. **API Tests (`api-tests`)** — runs `npm run test:api`.
+4. **Regression Tests (`regression-tests`)** — installs Chromium and runs `npm run test:regression`.
+5. **End-to-End Tests (`e2e-tests`)** — installs Chromium and runs `npm run test:e2e`.
+6. **Next Pipeline Stage (`next-job`)** — runs only after all quality and test jobs pass; currently it prints a success message and is a placeholder for later automation.
+
+The UI, API, regression, and E2E jobs upload `allure-results/` and `test-results/` as separate GitHub artifacts, even when tests fail. Artifacts are retained for one day. These are raw Allure results and test evidence; the workflow does not generate an Allure HTML report.
+
+#### Set up and run GitHub Actions
+
+1. Push the repository to GitHub. Confirm `.github/workflows/ci.yml` is on the `main` or `develop` branch.
+2. If the UI or regression tests require application login, add `TEST_USERNAME` and `TEST_PASSWORD` under **Settings → Secrets and variables → Actions → Secrets**. The workflow passes these secrets only to the relevant test jobs. Never put credentials in the workflow file.
+3. Open the repository’s **Actions** tab, choose **Playwright CI**, and select **Run workflow** to start it manually. Pushes and pull requests targeting `main` or `develop` also start it automatically.
+4. Review the job logs. For test evidence, open a completed test job and download its artifact (`ui-test-results`, `api-test-results`, `regression-test-results`, or `e2e-test-results`).
+
+`ci.yml` currently sets `UI_BASE_URL` to the OrangeHRM demo URL, `HEADLESS=true`, and `TEST_ENV=qa` in its UI test job. The API job also uses `TEST_ENV=qa`. Change these workflow values if you need to target a different environment, and store any credentials as GitHub Actions secrets.
+
+### Jenkins: `Jenkinsfile`
+
+The declarative pipeline checks out the job’s configured SCM, prints Node/npm/Playwright and operating-system versions, installs locked dependencies with `npm ci`, installs Chromium, and runs:
+
+```bash
+npm run test --project=chromium
+```
+
+That command runs the tests selected by the configured Chromium Playwright project (UI, integration, E2E, and regression tests); it does not run the API project. Unlike `ci.yml`, the Jenkinsfile does not run the separate quality-check commands or API suite.
+
+The pipeline sets `CI=true`, `TEST_ENV=qa`, `HEADLESS=true`, and the OrangeHRM demo `UI_BASE_URL`. It reads `TEST_USERNAME` and `TEST_PASSWORD` from Jenkins credentials. The pipeline has no trigger configured in the Jenkinsfile itself, so start the job manually or configure a webhook/SCM polling trigger in Jenkins.
+
+#### Set up and run Jenkins
+
+1. Install/enable the **NodeJS**, **JUnit**, and **HTML Publisher** plugins in Jenkins. Pipeline and SCM support must also be available for your job type.
+2. Under **Manage Jenkins → Tools**, configure a NodeJS installation named exactly `NodeJS` (case-sensitive), matching `nodejs 'NodeJS'` in the Jenkinsfile. Use Node.js 22 to match GitHub Actions.
+3. Add two Jenkins credentials with IDs exactly `TEST_USERNAME` and `TEST_PASSWORD`. Configure each as a **Secret text** credential containing the corresponding value. Do not put credentials in the Jenkinsfile.
+4. Create a **Pipeline** job pointing to this Git repository and branch, and set **Script Path** to `Jenkinsfile`. A Multibranch Pipeline can also discover the file from the repository.
+5. Make sure the selected agent is a Unix-like system with `sh`, Node.js provided by the configured tool, and the OS libraries required by Chromium. The Jenkinsfile runs `npx playwright install chromium`; if browser launch reports missing system dependencies, install them on the agent or use an agent image that includes Playwright browser dependencies.
+6. Select **Build Now** (or use the trigger configured on the job) and inspect the console output.
+
+The `post` section publishes JUnit XML from `test-results/results.xml` and archives `test-results/` (plus `playwright-report/` if present). The current Playwright configuration writes Allure results and JUnit XML, but does not configure a Playwright HTML reporter. Therefore, Jenkins will report that `playwright-report/index.html` was not generated unless you configure that reporter; the HTML Publisher step cannot publish a report that does not exist. Jenkins does not currently archive `allure-results/`.
 
 ### Local preflight checks for GitHub Actions
 
@@ -836,21 +880,14 @@ npm run format
 
 `npm run format` runs `prettier --write .` for the whole project. Formatting commands modify files; `npm run format:check` only checks formatting, as in CI.
 
-The CI test job installs Chromium and runs the UI suite. To reproduce it locally:
+To reproduce the GitHub Actions UI job locally:
 
 ```bash
 npx playwright install --with-deps chromium
 npm run test:ui -- --project=chromium
 ```
 
-Configure repository secrets and variables under **Settings → Secrets and variables → Actions**:
-
-- Variables: `UI_BASE_URL`, `API_BASE_URL`
-- Secrets: `TEST_USERNAME`, `TEST_PASSWORD`, `API_TOKEN` if the application requires it
-
-Never put credentials in workflow YAML or `.env.example`.
-
-After a run, open **Actions**, select the run, review the job log, and download the Allure results and test evidence. To view an Allure report locally, run `npm run test:allure` followed by `npm run test:allure:open`.
+To run other suites locally, use `npm run test:api`, `npm run test:regression`, or `npm run test:e2e`. For an Allure HTML report, run `npm run test:allure` followed by `npm run test:allure:open`.
 
 ## 21. Frequently Asked Questions
 
