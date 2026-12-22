@@ -1,907 +1,213 @@
 # Playwright TypeScript Enterprise Automation Framework
 
-![Playwright](https://img.shields.io/badge/Playwright-Automation-2EAD33)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-blue)
+![Playwright](https://img.shields.io/badge/Playwright-Automation-2EAD33) ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue) ![Node.js](https://img.shields.io/badge/Node.js-22-339933) ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-blue) ![Architecture](https://img.shields.io/badge/Architecture-Page%20Object%20Model-purple)
 
-A beginner-friendly UI, API, and integration test framework built with Playwright Test and TypeScript.
+A beginner-friendly, reusable, and scalable UI, API, and integration automation framework built with Playwright Test and TypeScript.
+
+Designed for automation testers who want to start testing a new web application without building an automation framework from scratch.
+
+The framework provides reusable Page Objects, UI components, fixtures, API clients, test-data utilities, environment configuration, authentication support, reporting, debugging, and CI/CD integration.
 
 ## Table of Contents
 
 - [1. Framework Overview](#1-framework-overview)
 - [2. Framework Objectives](#2-framework-objectives)
-- [3. Technology Stack](#3-technology-stack)
-- [4. Prerequisites](#4-prerequisites)
-- [5. Fork and Clone](#5-fork-and-clone)
-- [6. Initial Setup](#6-initial-setup)
-- [7. Project Structure](#7-project-structure)
-- [8. Architecture and Execution Flow](#8-architecture-and-execution-flow)
-  - [High-Level Architecture](#81-high-level-architecture)
-  - [Low-Level Architecture](#82-low-level-architecture)
-  - [Framework Design Documentation](#83-framework-design-documentation)
-  - [Architecture Decision Records](#84-architecture-decision-records)
-  - [Trade-Off Analysis](#85-trade-off-analysis)
-  - [Execution Strategy](#86-execution-strategy)
-  - [Coding Standards](#87-coding-standards)
-  - [Maintenance Strategy](#88-maintenance-strategy)
-- [9. Environment and Credential Configuration](#9-environment-and-credential-configuration)
-- [10. Browser Configuration](#10-browser-configuration)
-- [11. First Test](#11-first-test)
-- [12. Test Execution Commands](#12-test-execution-commands)
-- [13. Adding a New Test](#13-adding-a-new-test)
-- [14. Updating an Existing Test](#14-updating-an-existing-test)
-- [15. Page Objects and Components](#15-page-objects-and-components)
-- [16. Test Data](#16-test-data)
-- [17. Reports and Debugging](#17-reports-and-debugging)
-- [18. Troubleshooting](#18-troubleshooting)
-- [19. Git and GitHub Workflow](#19-git-and-github-workflow)
-- [20. CI/CD](#20-cicd)
-  - [GitHub Actions: `ci.yml`](#github-actions-ciyml)
-    - [Set up and run GitHub Actions](#set-up-and-run-github-actions)
-  - [Jenkins: `Jenkinsfile`](#jenkins-jenkinsfile)
-    - [Set up and run Jenkins](#set-up-and-run-jenkins)
-  - [Local preflight checks for GitHub Actions](#local-preflight-checks-for-github-actions)
-- [21. Frequently Asked Questions](#21-frequently-asked-questions)
-- [22. Additional Documentation](#22-additional-documentation)
+- [3. Who Should Use This Framework](#3-who-should-use-this-framework)
+- [4. Technology Stack](#4-technology-stack)
+- [5. Prerequisites](#5-prerequisites)
+- [6. Quick Start](#6-quick-start)
+- [7. New Application Onboarding Guide](#7-new-application-onboarding-guide)
+- [8. Project Structure](#8-project-structure)
+- [9. Architecture and Execution Flow](#9-architecture-and-execution-flow)
+- [10. Environment Configuration](#10-environment-configuration)
+- [11. Authentication and User Management](#11-authentication-and-user-management)
+- [12. Browser Configuration](#12-browser-configuration)
+- [13. First UI Test](#13-first-ui-test)
+- [14. Test Execution Commands](#14-test-execution-commands)
+- [15. Writing and Maintaining Tests](#15-writing-and-maintaining-tests)
+- [16. Page Objects and Reusable Components](#16-page-objects-and-reusable-components)
+- [17. Test Data Management](#17-test-data-management)
+- [18. API Automation](#18-api-automation)
+- [19. API and UI Integration Testing](#19-api-and-ui-integration-testing)
+- [20. Reusable Framework Utilities](#20-reusable-framework-utilities)
+- [21. Reporting and Debugging](#21-reporting-and-debugging)
+- [22. Coding Standards](#22-coding-standards)
+- [23. CI/CD Integration](#23-cicd-integration)
+- [24. Troubleshooting](#24-troubleshooting)
+- [25. Framework Maintenance](#25-framework-maintenance)
+- [26. Frequently Asked Questions](#26-frequently-asked-questions)
+- [27. Implementation Roadmap](#27-implementation-roadmap)
+- [28. Additional Documentation](#28-additional-documentation)
 
 ## 1. Framework Overview
 
-The framework provides reusable fixtures, Page Objects, an API client, Zod response validation, test-data factories, Allure reporting, and GitHub Actions pipelines. It is designed to keep test scenarios readable while centralizing browser, environment, authentication, and reporting behavior.
+This repository provides a reusable Playwright automation framework for testing modern web applications.
+
+**It supports:**
+
+- UI automation.
+- REST API automation.
+- API and UI integration testing.
+- Page Object Model architecture.
+- Reusable UI components.
+- Custom Playwright fixtures.
+- Authentication and session management.
+- Test-data generation and management.
+- Runtime API response validation using Zod.
+- Structured logging.
+- Allure reporting.
+- Screenshots, videos, and Playwright traces.
+- Cross-browser execution.
+- GitHub Actions and Jenkins integration.
+
+**The framework is designed around a simple principle:**
+
+Configure your application, reuse the framework capabilities, and focus on writing meaningful business test scenarios.
+
+You should not need to rebuild common automation functionality for every new project.
 
 ## 2. Framework Objectives
 
-- Execute reliable UI, API, and integration tests.
-- Reuse browser pages, components, API clients, data, and fixtures.
-- Support local and CI execution with the same commands.
-- Produce Allure reports with screenshots, videos, and traces available as failure evidence.
-- Make test setup and extension understandable for beginner testers.
+**The framework aims to provide:**
 
-## 3. Technology Stack
+### Beginner-friendly experience
 
-| Technology      | Purpose                           |
-| --------------- | --------------------------------- |
-| Node.js 22      | JavaScript runtime                |
-| npm             | Dependency management             |
-| TypeScript      | Typed implementation              |
-| Playwright Test | UI/API test runner and assertions |
-| Zod             | Runtime API response validation   |
-| Faker.js        | Generated test data               |
-| Pino            | Structured logging                |
-| ESLint/Prettier | Code quality and formatting       |
-| Allure          | Test reporting                    |
-| GitHub Actions  | CI/CD                             |
+- Simple installation and configuration.
+- Step-by-step onboarding instructions.
+- Working examples for common web application scenarios.
+- Clear explanations of framework components.
+- Easy test execution and debugging.
 
-## 4. Prerequisites
+### Reusability
 
-Install:
+- Common Page Object and component implementations.
+- Reusable API clients.
+- Centralized configuration.
+- Shared fixtures and authentication.
+- Dynamic and static test-data management.
 
-- [Git](https://git-scm.com/)
-- [Node.js 22](https://nodejs.org/) (npm is included)
-- [Visual Studio Code](https://code.visualstudio.com/)
+### Scalability
 
-Verify installation:
+- Parallel test execution.
+- Cross-browser support.
+- Environment-specific execution.
+- Independent test scenarios.
+- CI/CD integration.
+
+### Maintainability
+
+- Strict TypeScript.
+- Consistent coding standards.
+- Separation of test logic and framework logic.
+- Centralized logging and reporting.
+- Documented architectural decisions.
+
+## 3. Who Should Use This Framework
+
+**This framework is intended for:**
+
+| User | How the framework helps |
+| --- | --- |
+| Beginners | Learn Playwright and start writing automation |
+| Manual testers | Transition from manual to automation testing |
+| Automation testers | Reuse existing components and utilities |
+| Senior automation engineers | Extend architecture and maintain automation suites |
+| QA teams | Establish consistent automation practices |
+| Development teams | Run automated quality checks in CI/CD |
+
+### Supported application types
+
+**The framework can be adapted for:**
+
+- Enterprise web applications.
+- E-commerce applications.
+- HR management systems.
+- Banking and financial web applications.
+- CRM applications.
+- Admin portals.
+- SaaS platforms.
+- REST API-based applications.
+
+Application-specific pages, locators, test data, and authentication must be configured for the target application.
+
+## 4. Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Node.js 22 | JavaScript runtime |
+| npm | Dependency management |
+| TypeScript | Strongly typed implementation |
+| Playwright Test | UI and API automation |
+| Zod | Runtime API response validation |
+| Faker.js | Dynamic test-data generation |
+| Pino | Structured logging |
+| ESLint | Code quality |
+| Prettier | Code formatting |
+| Allure | Test reporting |
+| GitHub Actions | CI/CD |
+| Jenkins | Optional enterprise CI/CD |
+
+## 5. Prerequisites
+
+**Install the following tools:**
+
+- Git: https://git-scm.com/
+- Node.js 22: https://nodejs.org/
+- Visual Studio Code: https://code.visualstudio.com/
+
+**Verify installation:**
 
 ```bash
 git --version
 node --version
 npm --version
 ```
+Recommended Node.js version: 22.x.
 
-Run all commands below from the repository root—the directory containing `package.json`.
+All commands should be executed from the repository root containing package.json.
 
-## 5. Fork and Clone
+## 6. Quick Start
 
-Fork the repository on GitHub, then clone your fork:
+Follow these steps to get started.
+
+### Step 1: Fork and clone
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/PlaywrightPOM.git
-cd PlaywrightPOM
-git remote add upstream https://github.com/trambak1912/PlaywrightPOM.git
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+
+cd YOUR_REPOSITORY
+```
+**If you are contributing to the original repository:**
+
+```bash
+git remote add upstream https://github.com/OWNER/REPOSITORY.git
 ```
 
-## 6. Initial Setup
+### Step 2: Install dependencies
 
 ```bash
 npm ci
+```
+
+### Step 3: Install Playwright browsers
+
+```bash
+npx playwright install
+```
+**For Linux CI environments:**
+
+```bash
 npx playwright install --with-deps
+```
+
+### Step 4: Configure environment variables
+
+```bash
 cp .env.example .env
 ```
+Update the application URL and credentials in .env.
 
-Use `npm ci` for repeatable locked installs. Use `npm install` only when intentionally changing dependencies.
-
-## 7. Project Structure
-
-```text
-.github/workflows/    GitHub Actions CI, regression, and scheduled workflows
-src/config/           Environment configuration
-src/fixtures/         Playwright fixtures and dependency lifecycle
-src/pages/            Page Object Model classes
-src/components/       Reusable page components
-src/api/              API client and endpoint wrappers
-src/schemas/          Zod response contracts
-src/utils/            Logging and test-data utilities
-tests/ui/             UI test scenarios
-tests/api/            API test scenarios
-tests/integration/    API/UI integration scenarios
-test-data/            Static test data
-docs/                 Architecture and usage documentation
-playwright.config.ts  Browser, reporter, retry, timeout, and project settings
-package.json          Scripts and dependencies
-```
-
-## 8. Architecture and Execution Flow
-
-```text
-Test specification
-  -> custom fixture
-  -> Page Object or API client
-  -> Playwright action/request
-  -> assertion
-  -> Allure report and failure evidence
-```
-
-- Put application interactions in page objects/components or API classes.
-- Keep assertions and scenario intent in test files.
-- Use fixtures to share browser/API resources.
-- Keep secrets in environment variables, never in source files.
-
-See [architecture.md](docs/architecture.md) and [design-decisions.md](docs/design-decisions.md).
-
-### 8.1 High-Level Architecture
-
-The framework is organized as a layered automation platform. Test specifications express user or API behavior, while fixtures and framework modules supply browser and request capabilities.
-
-#### System Context Diagram
-
-```mermaid
-C4Context
-    title Playwright Automation Framework - System Context
-
-    Person(tester, "Automation Tester", "Creates, maintains, and executes test scenarios")
-    Person(developer, "Software Developer", "Reviews CI failures and application behavior")
-    System(framework, "Playwright Test Framework", "Runs UI, API, integration, smoke, and regression tests")
-    System_Ext(application, "Application Under Test", "Web UI and REST API")
-    System_Ext(github, "GitHub Actions", "Runs quality checks and test workflows")
-    System_Ext(reports, "Report Artifacts", "Allure results and failure evidence")
-
-    Rel(tester, framework, "Configures and executes")
-    Rel(developer, framework, "Runs and reviews")
-    Rel(github, framework, "Triggers")
-    Rel(framework, application, "Automates browser and HTTP requests")
-    Rel(framework, reports, "Publishes")
-```
-
-#### Container and Package Diagram
-
-```mermaid
-flowchart TB
-    subgraph Source["Source Repository"]
-        subgraph Tests["Test Layer"]
-            UI["tests/ui"]
-            API["tests/api"]
-            Integration["tests/integration"]
-        end
-
-        subgraph Framework["Framework Infrastructure"]
-            Fixtures["src/fixtures"]
-            Pages["src/pages"]
-            Components["src/components"]
-            ApiLayer["src/api"]
-            Schemas["src/schemas"]
-            Config["src/config"]
-            Utils["src/utils"]
-        end
-
-        subgraph Delivery["Delivery and Documentation"]
-            Workflows[".github/workflows"]
-            Docs["docs/"]
-            Readme["README.md"]
-        end
-    end
-
-    UI --> Fixtures
-    API --> Fixtures
-    Integration --> Fixtures
-    Fixtures --> Pages
-    Fixtures --> Components
-    Fixtures --> ApiLayer
-    Pages --> Components
-    ApiLayer --> Schemas
-    Fixtures --> Config
-    Fixtures --> Utils
-    Workflows --> Tests
-    Workflows --> Config
-```
-
-```mermaid
-flowchart LR
-    Developer["Developer or CI pipeline"] --> Runner["Playwright Test runner"]
-    Runner --> UIFlow["UI test suite"]
-    Runner --> APIFlow["API test suite"]
-    Runner --> IntegrationFlow["Integration test suite"]
-
-    UIFlow --> Fixtures["Custom fixtures"]
-    APIFlow --> Fixtures
-    IntegrationFlow --> Fixtures
-
-    Fixtures --> Pages["Page Objects"]
-    Fixtures --> Components["Reusable components"]
-    Fixtures --> ApiClients["API clients"]
-
-    Pages --> Browser["Chromium / Firefox / WebKit"]
-    Components --> Browser
-    ApiClients --> Api["Application REST API"]
-    Browser --> Application["Application under test"]
-
-    Runner --> Config["Environment configuration"]
-    Runner --> Reports["Allure report"]
-    Runner --> Evidence["Screenshots, videos, and traces"]
-```
-
-**Responsibilities**
-
-| Area                   | Responsibility                                                  |
-| ---------------------- | --------------------------------------------------------------- |
-| `tests/`               | Scenario intent, test grouping, tags, and assertions            |
-| `src/fixtures/`        | Dependency injection and resource setup/cleanup                 |
-| `src/pages/`           | Page-specific locators and interactions                         |
-| `src/components/`      | Shared UI regions used across pages                             |
-| `src/api/`             | HTTP operations and endpoint-specific methods                   |
-| `src/schemas/`         | Runtime response contracts                                      |
-| `src/config/`          | Environment and secret-derived configuration                    |
-| `src/utils/`           | Shared data generation and logging                              |
-| `playwright.config.ts` | Projects, browser behavior, retries, reporters, and diagnostics |
-| `.github/workflows/`   | CI, manual regression, and scheduled execution                  |
-
-### 8.2 Low-Level Architecture
-
-The following diagram shows one browser test and one API test through the framework implementation.
-
-#### Fixture and Dependency Diagram
-
-```mermaid
-classDiagram
-    class TestFixture {
-        +loginPage
-        +header
-        +usersApi
-        +apiContext
-    }
-
-    class BasePage {
-        <<abstract>>
-        #page
-        +navigate(path)
-        +waitForPageLoad()
-        +expectTitle(title)
-        +getCurrentUrl()
-    }
-
-    class LoginPage {
-        +usernameInput
-        +passwordInput
-        +loginButton
-        +login(username, password)
-    }
-
-    class HeaderComponent {
-        +header
-        +expectVisible()
-    }
-
-    class ApiClient {
-        #request
-        +get(path)
-        +post(path, data)
-        +put(path, data)
-        +patch(path, data)
-        +delete(path)
-    }
-
-    class UsersApi {
-        +getUser(userId)
-        +getUsers()
-        +createUser(data)
-    }
-
-    class Environment {
-        +UI_BASE_URL
-        +API_BASE_URL
-        +TEST_ENV
-        +TEST_USERNAME
-        +TEST_PASSWORD
-        +API_TOKEN
-        +HEADLESS
-    }
-
-    BasePage <|-- LoginPage
-    ApiClient <|-- UsersApi
-    TestFixture --> LoginPage
-    TestFixture --> HeaderComponent
-    TestFixture --> UsersApi
-    TestFixture --> Environment
-```
-
-```mermaid
-sequenceDiagram
-    participant Spec as Test specification
-    participant Fixture as test.fixture
-    participant Page as LoginPage
-    participant Browser as Playwright browser
-    participant App as Application
-
-    Spec->>Fixture: Request loginPage
-    Fixture->>Page: Instantiate with Page
-    Spec->>Page: navigate(path)
-    Page->>Browser: goto(path)
-    Browser->>App: HTTP navigation
-    App-->>Browser: HTML response
-    Spec->>Page: login(username, password)
-    Page->>Browser: Fill and click
-    Browser->>App: Form submission
-    Spec->>Browser: Assert resulting URL or state
-```
-
-```mermaid
-sequenceDiagram
-    participant Spec as Test specification
-    participant Fixture as test.fixture
-    participant Users as UsersApi
-    participant Client as ApiClient
-    participant Context as APIRequestContext
-    participant API as REST API
-    participant Zod as Zod schema
-
-    Spec->>Fixture: Request usersApi
-    Fixture->>Context: Create request context
-    Context->>Context: Configure baseURL and optional bearer token
-    Fixture->>Users: Instantiate UsersApi
-    Spec->>Users: getUser(id)
-    Users->>Client: get("/users/{id}")
-    Client->>Context: GET request
-    Context->>API: HTTP request
-    API-->>Context: HTTP response
-    Context-->>Client: APIResponse
-    Client-->>Spec: APIResponse
-    Spec->>Zod: Parse response body
-    Zod-->>Spec: Validated data or validation errors
-    Spec->>Fixture: Dispose request context after test
-```
-
-### 8.3 Framework Design Documentation
-
-**Test package model**
-
-- `tests/ui/` contains browser behavior.
-- `tests/api/` contains REST endpoint behavior.
-- `tests/integration/` contains combined API/UI scenarios.
-- Test names describe behavior and may include `@smoke` or `@regression`.
-
-**Fixture lifecycle**
-
-Playwright creates fixtures lazily for tests that request them. Page and component fixtures remain scoped to the test worker, while `apiContext` creates a request context and disposes it after `use(context)` completes.
-
-**Page Object model**
-
-`BasePage` supplies shared navigation and page-state helpers. Specialized classes such as `LoginPage` own locators and interaction methods. `HeaderComponent` represents a reusable page region.
-
-**API abstraction**
-
-`ApiClient` contains common HTTP verbs. Application-specific wrappers such as `UsersApi` expose domain endpoints, keeping request mechanics out of specifications.
-
-**Configuration model**
-
-`environment.config.ts` loads `.env`, validates URLs and supported environment names with Zod, and exposes typed configuration to fixtures and tests. `.env` is local and must not be committed.
-
-**Evidence and reporting**
-
-Allure is the sole Playwright reporter and writes results to `allure-results/`. Generate and open the Allure report with the commands in [Reports and Debugging](#17-reports-and-debugging). Failure screenshots, videos, and traces are stored in `test-results/` as diagnostic evidence, not as separate reports.
-
-### 8.4 Architecture Decision Records
-
-#### ADR-001: Use Playwright Test
-
-- **Status:** Accepted
-- **Decision:** Use Playwright Test instead of adding a separate UI or API runner.
-- **Why:** It provides browser/API contexts, fixtures, assertions, parallelism, retries, projects, traces, videos, and reporters in one runner.
-- **Consequences:** The framework follows Playwright APIs and configuration conventions.
-
-#### ADR-002: Use TypeScript
-
-- **Status:** Accepted
-- **Decision:** Implement framework code and tests in strict TypeScript.
-- **Why:** Static types improve refactoring, editor feedback, and contracts between fixtures, page objects, API clients, and tests.
-- **Consequences:** Source must pass `tsc --noEmit`; `any` is prohibited by ESLint.
-
-#### ADR-003: Use Page Objects and components
-
-- **Status:** Accepted
-- **Decision:** Encapsulate UI locators and interactions in Page Objects and components.
-- **Why:** This separates application interaction details from test intent and limits selector maintenance.
-- **Consequences:** Test specifications should use page/component methods rather than duplicate Playwright locator chains.
-
-#### ADR-004: Use typed Playwright fixtures
-
-- **Status:** Accepted
-- **Decision:** Declare framework dependencies in `test.extend()` and expose only typed fixtures.
-- **Why:** Fixtures provide isolation, lazy setup, cleanup, and dependency reuse without global state.
-- **Consequences:** New shared resources should be added to `FrameworkFixtures` and registered in `test.fixture.ts`.
-
-#### ADR-005: Use Zod for API response contracts
-
-- **Status:** Accepted
-- **Decision:** Use Zod to validate relevant API response shapes at runtime.
-- **Why:** API responses are external data and should not be trusted solely based on TypeScript types.
-- **Consequences:** Contract changes require deliberate schema and test updates.
-
-#### ADR-006: Use environment variables and a Zod schema
-
-- **Status:** Accepted
-- **Decision:** Configure environments through `.env` locally and repository variables/secrets in CI.
-- **Why:** This avoids environment-specific code and credentials in the repository.
-- **Consequences:** Required URLs must be valid and secrets must be configured in GitHub Actions for dependent scenarios.
-
-#### ADR-007: Use GitHub Actions
-
-- **Status:** Accepted
-- **Decision:** Use GitHub Actions for push, pull-request, manual, and scheduled execution.
-- **Why:** It integrates with repository branches and pull requests and supports dependency caching, artifacts, and matrix execution.
-- **Consequences:** Workflow commands and repository secrets must remain synchronized with local scripts.
-
-#### ADR-008: Use Allure for test reporting
-
-- **Status:** Accepted
-- **Decision:** Use Allure as the only test reporter and retain screenshots, videos, and traces as failure evidence.
-- **Why:** A single report format keeps local and CI test results consistent while preserving diagnostic details for failures.
-- **Consequences:** CI workflows upload Allure results and test evidence, and generated result folders must remain ignored.
-
-### 8.5 Trade-Off Analysis
-
-| Decision                   | Benefit                                         | Cost or risk                                          | Mitigation                                                      |
-| -------------------------- | ----------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
-| Parallel execution         | Faster feedback and better resource usage       | Shared data or external state can cause interference  | Isolate tests and use generated data                            |
-| Multiple browser projects  | Detects cross-browser defects                   | Longer local and CI execution                         | Use API/smoke coverage first, then browser matrices             |
-| Page Object Model          | Encapsulated maintenance and readable tests     | Added abstraction and file navigation                 | Keep methods action-focused; do not duplicate assertions        |
-| Zod response validation    | Detects malformed API contracts                 | Requires maintenance as schemas change                | Keep schemas near API types and update with contract changes    |
-| CI retries                 | Reduces noise from known transient failures     | Can hide persistent defects and increase runtime      | Limit retries to CI and investigate repeated failures           |
-| Environment placeholders   | Framework runs safely for public API tests      | UI tests may be skipped                               | Configure real repository variables/secrets before UI execution |
-| Allure report and evidence | Consistent reporting and useful failure details | Disk usage and artifact handling                      | Retain artifacts for 14-30 days and ignore generated folders    |
-| Shared API context fixture | Correct request lifecycle and token propagation | Fixture complexity compared with direct request calls | Centralize auth and dispose the context in the fixture          |
-
-### 8.6 Execution Strategy
-
-#### Local Execution Diagram
-
-```mermaid
-flowchart TD
-    Start["Developer change"] --> Quality["npm run quality"]
-    Quality --> Typecheck["TypeScript validation"]
-    Quality --> Lint["ESLint validation"]
-    Quality --> Format["Prettier validation"]
-
-    Typecheck --> Focused["Run changed test file"]
-    Lint --> Focused
-    Format --> Focused
-
-    Focused --> Suite{"Affected suite"}
-    Suite -->|UI| UI["npm run test:ui"]
-    Suite -->|API| API["npm run test:api"]
-    Suite -->|Integration| Integration["npm run test:integration"]
-
-    UI --> SmokeRegression["Run smoke or regression"]
-    API --> SmokeRegression
-    Integration --> SmokeRegression
-    SmokeRegression --> Full["npm test"]
-    Full --> Pass{"Pass?"}
-    Pass -->|Yes| PR["Create pull request"]
-    Pass -->|No| Debug["Open Allure report and inspect trace"]
-    Debug --> Fix["Fix test or application configuration"]
-    Fix --> Quality
-```
-
-#### CI/CD Execution Diagram
-
-```mermaid
-flowchart LR
-    Push["Push or pull request"] --> CI["Playwright CI workflow"]
-    Dispatch["Manual dispatch"] --> Regression["Full Regression workflow"]
-    Schedule["Scheduled trigger"] --> Nightly["Nightly workflow"]
-
-    CI --> Install["npm ci"]
-    Regression --> Install
-    Nightly --> Install
-
-    Install --> Browser["Install target browser"]
-    Browser --> Quality["TypeScript, ESLint, and Prettier"]
-    Quality --> Execute{"Test selection"}
-
-    Execute -->|CI| Chromium["Chromium UI tests"]
-    Execute -->|Regression| Selected["Selected environment and browser"]
-    Execute -->|Nightly| Matrix["Chromium, Firefox, and WebKit matrix"]
-
-    Chromium --> Reports["Collect Allure results and evidence"]
-    Selected --> Reports
-    Matrix --> Reports
-
-    Reports --> Status{"Test status"}
-    Status -->|Pass| Success["Green CI status"]
-    Status -->|Fail| Upload["Upload failure artifacts"]
-    Upload --> Logs["Developer reviews logs and reports"]
-```
-
-#### Failure and Diagnostic Diagram
-
-```mermaid
-flowchart TD
-    Failure["Test failure"] --> Type{"Failure category"}
-    Type -->|UI| Screenshot["Screenshot and video"]
-    Type -->|API| Status["Response status and body"]
-    Type -->|Both| Trace["Playwright trace"]
-
-    Screenshot --> Report["Allure report"]
-    Status --> Schema["Zod validation or endpoint error"]
-    Trace --> Report
-    Schema --> Report
-    Report --> Reproduce["Reproduce locally"]
-    Reproduce --> Cause{"Root cause"}
-    Cause -->|Locator| PageObject["Update Page Object or component"]
-    Cause -->|Endpoint| ApiClass["Update API wrapper or schema"]
-    Cause -->|Environment| Config["Update environment or secret"]
-    Cause -->|Flaky timing| Sync["Improve synchronization and isolation"]
-    PageObject --> Verify["Run focused and regression tests"]
-    ApiClass --> Verify
-    Config --> Verify
-    Sync --> Verify
-```
-
-**Local feedback tiers**
-
-1. Run `npm run typecheck`, `npm run lint`, and `npm run format:check`.
-2. Run the changed test file.
-3. Run its suite (`test:api`, `test:ui`, or `test:integration`).
-4. Run smoke or regression coverage.
-5. Run all configured projects before a pull request.
-
-**Suite strategy**
-
-- **Smoke:** Critical API and login paths.
-- **Regression:** Broader API validation and navigation behavior.
-- **API:** Fast and deterministic public/target API validation.
-- **Integration:** Cross-layer scenarios.
-- **Cross-browser:** Chromium, Firefox, and WebKit.
-
-**CI strategy**
-
-- Pull requests and pushes run static quality checks and Chromium API tests.
-- Manual regression selects environment and browser.
-- Scheduled execution runs Chromium, Firefox, and WebKit in a matrix.
-- CI retries eligible transient failures twice and uses two workers.
-- Artifacts are uploaded even when a job fails.
-
-**Failure handling**
-
-- Inspect terminal output first.
-- Generate and open the Allure report.
-- Review screenshot, video, and trace for UI failures.
-- Review response status and Zod validation for API failures.
-- Reproduce with the same project and environment variables.
-
-## 8.7 Coding Standards
-
-- Enable and preserve strict TypeScript settings.
-- Do not use `any`; handle unknown API bodies explicitly.
-- Use descriptive test names and test title tags.
-- Keep test bodies focused on setup, behavior, and assertions.
-- Put application locators in Page Objects or components.
-- Put endpoint operations in API wrappers.
-- Reuse fixtures for browser and API resources.
-- Prefer role and label locators over CSS/XPath selectors.
-- Do not hardcode credentials or environment-specific values.
-- Use `expect` for assertions and Zod for API response contract checks.
-- Keep tests independent and parallel-safe.
-- Use generated or static test data; do not depend on mutable shared state.
-- Format source with Prettier and validate it with ESLint.
-- Keep code changes small and run the focused test before the full suite.
-
-**Naming conventions**
-
-- Files: `*.page.ts`, `*.component.ts`, `*.api.ts`, `*.spec.ts`, `*.schema.ts`.
-- Classes: PascalCase, such as `LoginPage` or `UsersApi`.
-- Methods: lower camelCase and action-oriented, such as `login()` or `getUser()`.
-- Fixtures: lower camelCase, such as `loginPage`, `usersApi`, or `apiContext`.
-- Tags: lowercase suite tags such as `@smoke` and `@regression`.
-
-**Definition of done**
-
-Before merging changes, run:
-
-```bash
-npm run quality
-npx playwright test tests/api --project=chromium
-```
-
-Add the relevant browser/UI suite when UI behavior changed.
-
-### 8.8 Maintenance Strategy
-
-- **Dependencies:** Review `package.json` and `package-lock.json` together. Use `npm ci` for CI and `npm install` only for intentional dependency updates.
-- **Browsers:** Run `npx playwright install --with-deps` after Playwright upgrades.
-- **Locators:** When an application UI changes, update Page Objects/components before the test assertion.
-- **API contracts:** Update Zod schemas and endpoint wrappers together when response contracts change.
-- **Environments:** Add new environment values to `.env.example`, Zod validation, fixture usage, and CI workflow configuration.
-- **Secrets:** Rotate repository secrets without changing source code and never commit `.env`.
-- **Reports:** Remove or rotate old generated directories and uploaded artifacts according to retention policy.
-- **Flaky tests:** Reproduce locally, collect a trace, inspect the failing application state, fix isolation or synchronization, and only then adjust retries/timeouts.
-- **Dependencies and security:** Run `npm audit` after dependency updates and evaluate breaking changes before force-fixing packages.
-- **Documentation:** Update this README and `docs/` whenever architecture, commands, workflow triggers, configuration, or conventions change.
-- **Git hygiene:** Do not commit `node_modules`, `.env`, reports, `test-results`, traces, or Allure output.
-
-#### Maintenance and Ownership Diagram
-
-```mermaid
-flowchart TB
-    subgraph Test["Test Maintenance"]
-        TestChange["Scenario changes"]
-        Spec["Update tests/*.spec.ts"]
-        Locator["Update Page Object or component"]
-        Api["Update API wrapper or Zod schema"]
-        TestChange --> Spec
-        TestChange --> Locator
-        TestChange --> Api
-    end
-
-    subgraph Infra["Framework Maintenance"]
-        Dependency["Dependency update"]
-        ConfigChange["Environment or secret change"]
-        Reporter["Reporter or browser change"]
-        Lock["Update package-lock.json"]
-        Env["Update Zod and .env.example"]
-        Playwright["Update playwright.config.ts"]
-        Dependency --> Lock
-        ConfigChange --> Env
-        Reporter --> Playwright
-    end
-
-    subgraph CI["CI Maintenance"]
-        Workflow["Update workflow"]
-        Trigger["Push, PR, schedule, or dispatch"]
-        Artifact["Update report artifacts"]
-        Workflow --> Trigger
-        Workflow --> Artifact
-    end
-
-    Spec --> Quality["npm run quality"]
-    Locator --> Quality
-    Api --> Quality
-    Lock --> Quality
-    Env --> Quality
-    Playwright --> Quality
-    Quality --> Execute["Run focused and cross-browser tests"]
-    Execute --> Workflow
-```
-
-## 9. Environment and Credential Configuration
-
-Edit `.env`:
-
-```dotenv
-UI_BASE_URL=https://example.com
-API_BASE_URL=https://jsonplaceholder.typicode.com
-TEST_ENV=qa
-TEST_USERNAME=
-TEST_PASSWORD=
-API_TOKEN=
-HEADLESS=true
-LOG_LEVEL=info
-```
-
-UI/API base URLs and `TEST_ENV` have safe defaults. UI credential tests are skipped when `TEST_USERNAME` or `TEST_PASSWORD` is absent. `API_TOKEN` is sent only as `Authorization: Bearer <token>` when configured. Never commit `.env`.
-
-For the real application:
-
-1. Set `UI_BASE_URL` to the application origin.
-2. Set `API_BASE_URL` to the API origin.
-3. Add valid credentials as environment variables or GitHub secrets.
-4. Update only the page locators that differ from the application.
-
-## 10. Browser Configuration
-
-All supported Playwright projects are in `playwright.config.ts`: Chromium, Firefox, and WebKit. `HEADLESS=true` is the default. Set `HEADLESS=false` for a headed browser. CI overrides local behavior with retries and eight workers.
-
-## 11. First Test
-
-API tests do not require application credentials:
-
-```bash
-npm run test:api -- --project=chromium
-```
-
-Expected result: Playwright executes the scenarios in `tests/api/` and writes Allure results to `allure-results/`. Generate the report with `npm run test:allure`.
-
-## 12. Test Execution Commands
-
-| Goal               | Command                                               |
-| ------------------ | ----------------------------------------------------- |
-| All tests          | `npm test`                                            |
-| UI tests           | `npm run test:ui`                                     |
-| API tests          | `npm run test:api`                                    |
-| Integration tests  | `npm run test:integration`                            |
-| Smoke tests        | `npm run test:smoke`                                  |
-| Regression tests   | `npm run test:regression`                             |
-| One file           | `npx playwright test tests/api/users.spec.ts`         |
-| One test name      | `npx playwright test --grep "should retrieve a user"` |
-| By tag             | `npx playwright test --grep "@smoke"`                 |
-| One browser        | `npm run test:chromium`                               |
-| Headed mode        | `npm run test:headed`                                 |
-| Parallel workers   | `npm run test:parallel`                               |
-| Debug              | `npm run test:debug`                                  |
-| TypeScript         | `npm run typecheck`                                   |
-| ESLint             | `npm run lint`                                        |
-| Formatting check   | `npm run format:check`                                |
-| All quality checks | `npm run quality`                                     |
-
-Headless mode can also be overridden temporarily:
-
-```bash
-HEADLESS=true npx playwright test
-```
-
-## 13. Adding a New Test
-
-Add a scenario to the appropriate existing suite or create a matching `*.spec.ts` file.
-
-```typescript
-import { test, expect } from '../../src/fixtures/test.fixture';
-
-test('should retrieve a user @smoke', async ({ usersApi }) => {
-  const response = await usersApi.getUser(1);
-
-  expect(response.status()).toBe(200);
-  expect(await response.json()).toMatchObject({ id: 1 });
-});
-```
-
-Use `test.describe()` for grouping and tags in test titles. Add UI interactions through fixtures or page objects instead of long Playwright chains in specifications.
-
-## 14. Updating an Existing Test
-
-1. Open the relevant file under `tests/ui`, `tests/api`, or `tests/integration`.
-2. Change scenario data or assertions only.
-3. Update selectors or interactions in `src/pages/` or `src/components/`.
-4. Update API endpoints in `src/api/users.api.ts` or another endpoint class.
-5. Run the specific file, then its suite.
-
-## 15. Page Objects and Components
-
-Page objects extend `BasePage` and own locators plus interactions for one application page. Shared repeated areas belong in `src/components/`. Prefer role and label locators:
-
-```typescript
-this.submitButton = page.getByRole('button', { name: 'Submit' });
-```
-
-Avoid XPath and unstable generated selectors.
-
-## 16. Test Data
-
-Use `TestDataFactory` for generated data:
-
-```typescript
-const user = TestDataFactory.createUser();
-```
-
-Static JSON belongs in `test-data/`. Import static JSON only if it represents stable, non-secret test data.
-
-## 17. Reports and Debugging
-
-Generate and open the Allure report:
-
-```bash
-npm run test:allure
-npm run test:allure:open
-```
-
-Failed tests collect screenshots, videos, and traces in `test-results/` as diagnostic evidence. Review the failure in Allure, then open a trace when needed:
-
-```bash
-npx playwright show-trace test-results/<failure-directory>/trace.zip
-```
-
-Debug a test:
-
-```bash
-npm run test:debug -- tests/api/users.spec.ts
-```
-
-## 18. Troubleshooting
-
-| Problem                           | Resolution                                                           |
-| --------------------------------- | -------------------------------------------------------------------- |
-| `tsc: not found`                  | Run `npm ci`                                                         |
-| Browser executable missing        | Run `npx playwright install --with-deps`                             |
-| Missing environment values        | Copy `.env.example` to `.env` and configure URLs                     |
-| Login test is skipped             | Set both UI credentials                                              |
-| Selector not found                | Inspect the live page and replace brittle locators with roles/labels |
-| API schema failure                | Verify the response contract and endpoint URL                        |
-| CI passes locally but fails in CI | Compare environment variables, browser binary, workers, and retries  |
-
-## 19. Git and GitHub Workflow
-
-```bash
-git status
-git switch -c feature/my-test
-# edit files
-npm run quality
-npx playwright test tests/api --project=chromium
-git add <changed-files>
-git commit -m "Add or update test scenario"
-git push -u origin feature/my-test
-```
-
-Create a pull request from the feature branch on GitHub. Keep commits small and include no generated reports or `.env` files.
-
-## 20. CI/CD
-
-This repository includes two CI options:
-
-| CI provider    | Configuration                                        | When it runs                                                                                         |
-| -------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| GitHub Actions | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Push or pull request to `main`/`develop`, or manual dispatch from the GitHub Actions tab             |
-| Jenkins        | [Jenkinsfile](Jenkinsfile)                           | When the Jenkins Pipeline or Multibranch Pipeline job is started; triggers are configured in Jenkins |
-
-### GitHub Actions: `ci.yml`
-
-The workflow runs on GitHub-hosted `ubuntu-latest` runners using Node.js 22, `npm ci`, and an npm dependency cache. Its jobs are chained with `needs`, so a failure blocks the following stages:
-
-1. **Code Quality (`quality`)** — runs TypeScript validation, ESLint, and Prettier checks.
-2. **UI Tests (`ui-tests`)** — installs Chromium and its Linux dependencies, then runs `npm run test:ui -- --project=chromium`.
-3. **API Tests (`api-tests`)** — runs `npm run test:api`.
-4. **Regression Tests (`regression-tests`)** — installs Chromium and runs `npm run test:regression`.
-5. **End-to-End Tests (`e2e-tests`)** — installs Chromium and runs `npm run test:e2e`.
-6. **Next Pipeline Stage (`next-job`)** — runs only after all quality and test jobs pass; currently it prints a success message and is a placeholder for later automation.
-
-The UI, API, regression, and E2E jobs upload `allure-results/` and `test-results/` as separate GitHub artifacts, even when tests fail. Artifacts are retained for one day. These are raw Allure results and test evidence; the workflow does not generate an Allure HTML report.
-
-#### Set up and run GitHub Actions
-
-1. Push the repository to GitHub. Confirm `.github/workflows/ci.yml` is on the `main` or `develop` branch.
-2. If the UI or regression tests require application login, add `TEST_USERNAME` and `TEST_PASSWORD` under **Settings → Secrets and variables → Actions → Secrets**. The workflow passes these secrets only to the relevant test jobs. Never put credentials in the workflow file.
-3. Open the repository’s **Actions** tab, choose **Playwright CI**, and select **Run workflow** to start it manually. Pushes and pull requests targeting `main` or `develop` also start it automatically.
-4. Review the job logs. For test evidence, open a completed test job and download its artifact (`ui-test-results`, `api-test-results`, `regression-test-results`, or `e2e-test-results`).
-
-`ci.yml` currently sets `UI_BASE_URL` to the OrangeHRM demo URL, `HEADLESS=true`, and `TEST_ENV=qa` in its UI test job. The API job also uses `TEST_ENV=qa`. Change these workflow values if you need to target a different environment, and store any credentials as GitHub Actions secrets.
-
-### Jenkins: `Jenkinsfile`
-
-The declarative pipeline checks out the job’s configured SCM, prints Node/npm/Playwright and operating-system versions, installs locked dependencies with `npm ci`, installs Chromium, and runs:
-
-```bash
-npm run test --project=chromium
-```
-
-That command runs the tests selected by the configured Chromium Playwright project (UI, integration, E2E, and regression tests); it does not run the API project. Unlike `ci.yml`, the Jenkinsfile does not run the separate quality-check commands or API suite.
-
-The pipeline sets `CI=true`, `TEST_ENV=qa`, `HEADLESS=true`, and the OrangeHRM demo `UI_BASE_URL`. It reads `TEST_USERNAME` and `TEST_PASSWORD` from Jenkins credentials. The pipeline has no trigger configured in the Jenkinsfile itself, so start the job manually or configure a webhook/SCM polling trigger in Jenkins.
-
-#### Set up and run Jenkins
-
-1. Install/enable the **NodeJS**, **JUnit**, and **HTML Publisher** plugins in Jenkins. Pipeline and SCM support must also be available for your job type.
-2. Under **Manage Jenkins → Tools**, configure a NodeJS installation named exactly `NodeJS` (case-sensitive), matching `nodejs 'NodeJS'` in the Jenkinsfile. Use Node.js 22 to match GitHub Actions.
-3. Add two Jenkins credentials with IDs exactly `TEST_USERNAME` and `TEST_PASSWORD`. Configure each as a **Secret text** credential containing the corresponding value. Do not put credentials in the Jenkinsfile.
-4. Create a **Pipeline** job pointing to this Git repository and branch, and set **Script Path** to `Jenkinsfile`. A Multibranch Pipeline can also discover the file from the repository.
-5. Make sure the selected agent is a Unix-like system with `sh`, Node.js provided by the configured tool, and the OS libraries required by Chromium. The Jenkinsfile runs `npx playwright install chromium`; if browser launch reports missing system dependencies, install them on the agent or use an agent image that includes Playwright browser dependencies.
-6. Select **Build Now** (or use the trigger configured on the job) and inspect the console output.
-
-The `post` section publishes JUnit XML from `test-results/results.xml` and archives `test-results/` (plus `playwright-report/` if present). The current Playwright configuration writes Allure results and JUnit XML, but does not configure a Playwright HTML reporter. Therefore, Jenkins will report that `playwright-report/index.html` was not generated unless you configure that reporter; the HTML Publisher step cannot publish a report that does not exist. Jenkins does not currently archive `allure-results/`.
-
-### Local preflight checks for GitHub Actions
-
-Before running the CI test cases locally, use Node.js 22 and install the locked dependencies from the repository root:
-
-```bash
-npm ci
-```
-
-The CI quality job runs these checks. They must pass before the Playwright test job runs:
+### Step 5: Validate the framework
 
 ```bash
 npm run typecheck
@@ -909,40 +215,1159 @@ npm run lint
 npm run format:check
 ```
 
-If formatting checks fail, format the workflow file and project, then rerun the checks:
+### Step 6: Execute an API test
 
 ```bash
-npx prettier --write .github/workflows/ci.yml
-npm run format
+npx playwright test tests/api --project=chromium
 ```
+This assumes the API tests are configured under the Chromium project. Otherwise, use the API project name configured in playwright.config.ts.
 
-`npm run format` runs `prettier --write .` for the whole project. Formatting commands modify files; `npm run format:check` only checks formatting, as in CI.
-
-To reproduce the GitHub Actions UI job locally:
+### Step 7: Execute your first UI test
 
 ```bash
-npx playwright install --with-deps chromium
-npm run test:ui -- --project=chromium
+npx playwright test tests/ui --project=chromium
+```
+Configure your application URL and credentials before executing authenticated UI scenarios.
+
+### Step 8: View reports
+
+```bash
+npm run test:allure
+npm run test:allure:open
+```
+Check the actual package scripts before using these commands.
+
+## 7. New Application Onboarding Guide
+
+This is one of the most important sections of the framework.
+
+When joining a new project, you should not need to modify the entire framework.
+
+Follow this onboarding process.
+
+### Step 1: Collect application details
+
+**Before starting automation, collect:**
+
+| Information | Example |
+| --- | --- |
+| Application name | Employee Management |
+| UI URL | https://qa.example.com |
+| API URL | https://api-qa.example.com |
+| Environment | QA |
+| Authentication | Username/password |
+| User roles | Admin, Manager, Employee |
+| Browser | Chromium |
+| Test data | Employee records |
+| API authentication | Bearer token |
+
+### Step 2: Configure application URLs
+
+**Update .env:**
+
+```dotenv
+TEST_ENV=qa
+
+UI_BASE_URL=https://qa.example.com
+API_BASE_URL=https://api-qa.example.com
+
+TEST_USERNAME=
+TEST_PASSWORD=
+API_TOKEN=
+
+HEADLESS=true
+LOG_LEVEL=info
+```
+Never commit real credentials.
+
+### Step 3: Understand the application
+
+**Identify:**
+
+- Login page.
+- Dashboard.
+- Navigation menu.
+- Common forms.
+- Tables and grids.
+- Dropdowns.
+- Date pickers.
+- Modals.
+- File upload/download functionality.
+- Important business workflows.
+
+### Step 4: Create application Page Objects
+
+**For example:**
+
+```text
+src/pages/
+    base.page.ts
+    login.page.ts
+    dashboard.page.ts
+    employee.page.ts
+    employee-details.page.ts
 ```
 
-To run other suites locally, use `npm run test:api`, `npm run test:regression`, or `npm run test:e2e`. For an Allure HTML report, run `npm run test:allure` followed by `npm run test:allure:open`.
+### Step 5: Reuse common components
 
-## 21. Frequently Asked Questions
+**Identify common UI elements:**
 
-**Where should I create a test?** Add UI/API behavior under the matching `tests/` directory.
+```text
+src/components/
+    header.component.ts
+    sidebar.component.ts
+    dropdown.component.ts
+    modal.component.ts
+    table.component.ts
+    date-picker.component.ts
+    toast.component.ts
+```
 
-**Where should I add application selectors?** In a Page Object or component.
+### Step 6: Create test scenarios
 
-**Why was the login test skipped?** No UI credentials were configured.
+**Organize tests by application module:**
 
-**Can I run all browsers locally?** Yes, `npx playwright test`; browsers must first be installed.
+```text
+tests/
+    ui/
+        auth/
+        employee/
+        dashboard/
+        profile/
+```
 
-**How are failures retried in CI?** `playwright.config.ts` enables two retries for CI and forbids `.only`.
+### Step 7: Validate the setup
 
-## 22. Additional Documentation
+Execute a basic login or application navigation test.
 
-- [Beginner end-to-end guide](docs/beginner-guide.md)
-- [Architecture](docs/architecture.md)
-- [Execution guide](docs/execution-guide.md)
-- [Design decisions](docs/design-decisions.md)
-- [Gap analysis](docs/gap-analysis.md)
+**Verify that:**
+
+- Application URL is correct.
+- Browser launches successfully.
+- Authentication works.
+- Locators are correct.
+- Screenshots and traces are collected on failure.
+- Reports are generated.
+
+### Application onboarding checklist
+
+- Application URLs configured.
+- Environment variables validated.
+- Credentials configured securely.
+- Authentication strategy implemented.
+- Browser configuration verified.
+- BasePage reviewed.
+- Application Page Objects created.
+- Common components identified.
+- Test data configured.
+- First smoke test executed.
+- Reports verified.
+- CI environment configured.
+
+## 8. Project Structure
+
+The following represents the recommended target structure. Directories and optional modules should be added as their implementations become available.
+
+```text
+Playwright-Automation-Framework/
+│
+├── .github/
+│   └── workflows/
+│
+├── docs/
+│   ├── getting-started.md
+│   ├── beginner-guide.md
+│   ├── application-onboarding.md
+│   ├── architecture.md
+│   ├── design-decisions.md
+│   ├── authentication.md
+│   ├── page-object-guide.md
+│   ├── api-automation.md
+│   ├── test-data-guide.md
+│   ├── reporting.md
+│   ├── troubleshooting.md
+│   └── coding-standards.md
+│
+├── src/
+│   ├── config/
+│   │   ├── environment.config.ts
+│   │   └── config.schema.ts
+│   │
+│   ├── fixtures/
+│   │   └── test.fixture.ts
+│   │
+│   ├── auth/
+│   │   ├── auth.setup.ts
+│   │   ├── auth.service.ts
+│   │   └── auth.types.ts
+│   │
+│   ├── pages/
+│   │   ├── base.page.ts
+│   │   ├── login.page.ts
+│   │   └── dashboard.page.ts
+│   │
+│   ├── components/
+│   │   ├── header.component.ts
+│   │   ├── dropdown.component.ts
+│   │   ├── modal.component.ts
+│   │   ├── table.component.ts
+│   │   ├── date-picker.component.ts
+│   │   └── toast.component.ts
+│   │
+│   ├── api/
+│   │   ├── api-client.ts
+│   │   ├── users.api.ts
+│   │   └── auth.api.ts
+│   │
+│   ├── schemas/
+│   ├── factories/
+│   ├── helpers/
+│   ├── constants/
+│   └── utils/
+│
+├── tests/
+│   ├── examples/
+│   ├── ui/
+│   ├── api/
+│   ├── integration/
+│   ├── visual/
+│   └── accessibility/
+│
+├── test-data/
+│   ├── static/
+│   ├── dynamic/
+│   └── factories/
+│
+├── playwright/
+│   └── .auth/
+│
+├── test-results/
+├── allure-results/
+│
+├── .env.example
+├── .gitignore
+├── playwright.config.ts
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+└── README.md
+```
+Do not commit .env, authentication storage state, tokens, reports, or generated test results.
+
+## 9. Architecture and Execution Flow
+
+The framework follows a layered Page Object Model architecture.
+
+```text
+Test Specification
+        |
+        v
+Custom Playwright Fixtures
+        |
+        v
+Page Objects / Components / API Clients
+        |
+        v
+Playwright Browser or API Request
+        |
+        v
+Application Under Test
+        |
+        v
+Assertions
+        |
+        v
+Reports and Failure Evidence
+```
+
+### Architecture responsibilities
+
+| Layer | Responsibility |
+| --- | --- |
+| Test specifications | Business scenarios and assertions |
+| Fixtures | Resource creation and cleanup |
+| Page Objects | Page-specific interactions |
+| Components | Reusable UI behavior |
+| API clients | HTTP operations |
+| Schemas | API response validation |
+| Factories | Dynamic test-data creation |
+| Helpers | Focused reusable technical functionality |
+| Configuration | Environment and browser settings |
+| Reporting | Execution results and diagnostics |
+
+See [Architecture](docs/architecture.md) and [Design Decisions](docs/design-decisions.md).
+
+### Architecture principles
+
+- Keep business scenarios separate from implementation details.
+- Keep locators inside Page Objects and components.
+- Keep API operations inside API classes.
+- Use fixtures for dependency management.
+- Keep tests independent.
+- Avoid unnecessary abstractions.
+- Use Playwright auto-waiting wherever possible.
+- Do not duplicate common functionality.
+
+## 10. Environment Configuration
+
+The framework should support multiple environments without changing test implementation.
+
+**Example:**
+
+```dotenv
+TEST_ENV=qa
+
+UI_BASE_URL=https://qa.example.com
+API_BASE_URL=https://api-qa.example.com
+
+TEST_USERNAME=
+TEST_PASSWORD=
+API_TOKEN=
+
+HEADLESS=true
+LOG_LEVEL=info
+```
+**Suggested environments:**
+
+| Environment | Purpose |
+| --- | --- |
+| QA | Functional testing |
+| UAT | Business acceptance testing |
+| Staging | Pre-production validation |
+| Production | Only explicitly approved, safe read-only testing |
+
+Environment variables should be validated at startup.
+
+**Expected configuration information:**
+
+```text
+Application Configuration
+
+Environment : QA
+UI URL      : Configured
+API URL     : Configured
+Browser     : Chromium
+Headless    : true
+
+Configuration validation successful.
+```
+Never print secret values.
+
+## 11. Authentication and User Management
+
+Authentication should be reusable across test scenarios.
+
+**Recommended capabilities:**
+
+- UI login.
+- API login.
+- Storage-state reuse.
+- Multiple user roles.
+- Session management.
+- Logout.
+- Session expiration handling.
+- Separate browser contexts for different users.
+
+**Suggested structure:**
+
+```text
+src/auth/
+    auth.setup.ts
+    auth.service.ts
+    auth.types.ts
+
+playwright/.auth/
+    admin.json
+    user.json
+```
+Authentication storage files must be excluded from Git.
+
+### Example user roles
+
+| Role | Example access |
+| --- | --- |
+| Admin | Full application access |
+| Manager | Team management |
+| Employee | Personal information |
+| Read-only | View-only access |
+
+Use separate authentication contexts where different users interact in the same scenario.
+
+See Authentication Guide.
+
+## 12. Browser Configuration
+
+**The framework should support:**
+
+- Chromium.
+- Firefox.
+- WebKit.
+- Headed execution.
+- Headless execution.
+- Desktop viewport.
+- Mobile viewport emulation.
+- Parallel execution.
+
+**Example commands:**
+
+```bash
+npx playwright test --project=chromium
+
+npx playwright test --project=firefox
+
+npx playwright test --project=webkit
+```
+**Install browser binaries before execution:**
+
+```bash
+npx playwright install
+```
+Use browser projects that are actually enabled in playwright.config.ts.
+
+## 13. First UI Test
+
+**Example login test:**
+
+```typescript
+import { test, expect } from '../../src/fixtures/test.fixture';
+
+test('User should successfully login', async ({
+  loginPage,
+  dashboardPage
+}) => {
+  await loginPage.navigate();
+
+  await loginPage.login(
+    process.env.TEST_USERNAME!,
+    process.env.TEST_PASSWORD!
+  );
+
+  await expect(
+    dashboardPage.dashboardHeader
+  ).toBeVisible();
+});
+```
+This is an illustrative example. Use validated configuration values instead of raw environment access in production framework code.
+
+### What happens internally?
+
+- Playwright starts the test.
+- The fixture provides the required page objects.
+- LoginPage performs login actions.
+- DashboardPage exposes dashboard elements.
+- Playwright validates the expected result.
+- The reporter records the execution.
+
+## 14. Test Execution Commands
+
+Use the npm scripts defined in package.json.
+
+**Recommended command conventions:**
+
+| Execution | Command |
+| --- | --- |
+| All tests | npm test |
+| UI tests | npm run test:ui |
+| API tests | npm run test:api |
+| Integration tests | npm run test:integration |
+| Smoke tests | npm run test:smoke |
+| Regression tests | npm run test:regression |
+| Chromium | npm run test:chromium |
+| Headed mode | npm run test:headed |
+| Debug mode | npm run test:debug |
+| TypeScript | npm run typecheck |
+| ESLint | npm run lint |
+| Formatting check | npm run format:check |
+| Quality checks | npm run quality |
+
+**Additional Playwright commands:**
+
+```bash
+npx playwright test tests/ui/login.spec.ts
+
+npx playwright test --grep "@smoke"
+
+npx playwright test --grep "should successfully login"
+
+npx playwright test --list
+```
+**Test tags can be included in test titles:**
+
+```typescript
+test('should login successfully @smoke @auth', async () => {
+  // Test implementation
+});
+```
+
+## 15. Writing and Maintaining Tests
+
+Organize tests by application functionality.
+
+**Example:**
+
+```text
+tests/
+    ui/
+        auth/
+            login.spec.ts
+            logout.spec.ts
+
+        employee/
+            create-employee.spec.ts
+            update-employee.spec.ts
+
+        dashboard/
+            dashboard.spec.ts
+
+    api/
+        users.spec.ts
+        auth.spec.ts
+
+    integration/
+        employee-workflow.spec.ts
+```
+
+**Recommended test structure:**
+
+```typescript
+import { test, expect } from '../../src/fixtures/test.fixture';
+
+test.describe('Employee Management', () => {
+
+  test('should create a new employee @smoke', async ({
+    employeePage
+  }) => {
+
+    await employeePage.navigate();
+
+    await employeePage.createEmployee({
+      firstName: 'John',
+      lastName: 'Smith'
+    });
+
+    await expect(
+      employeePage.successMessage
+    ).toBeVisible();
+
+  });
+
+});
+```
+A test should describe business behavior rather than implementation details.
+
+## 16. Page Objects and Reusable Components
+
+**Page Objects should contain:**
+
+- Page-specific locators.
+- Page navigation.
+- User interactions.
+- Page-specific reusable methods.
+
+Components should contain reusable UI behavior.
+
+### Recommended component catalogue
+
+| Component | Expected capabilities |
+| --- | --- |
+| Header | Navigation and user menu |
+| Sidebar | Menu selection and navigation |
+| Dropdown | Select and search options |
+| Table | Rows, columns, sorting, pagination |
+| Modal | Open, close, confirm, cancel |
+| Date picker | Date selection and validation |
+| Toast | Success and error messages |
+| File upload | Upload and file validation |
+| File download | Download and file verification |
+| Tabs | Tab selection and validation |
+Example component usage
+```typescript
+await employeePage.departmentDropdown.selectOption(
+  'Quality Assurance'
+);
+```
+**Prefer Playwright's accessible locator APIs:**
+
+```typescript
+page.getByRole('button', { name: 'Save' });
+
+page.getByLabel('Employee Name');
+
+page.getByPlaceholder('Search employees');
+```
+Avoid building a large BasePage that duplicates Playwright functionality.
+
+### Component development guidelines
+
+- Make components application-independent wherever practical.
+- Accept locators or page references through constructor injection.
+- Keep component methods focused.
+- Avoid fixed waits.
+- Use assertions in tests or clearly defined component contracts.
+- Document component usage with examples.
+
+See Page Object Guide.
+
+## 17. Test Data Management
+
+The framework should support different types of test data.
+
+| Type | Purpose |
+| --- | --- |
+| Static JSON | Stable test values |
+| Faker | Dynamic data |
+| Factories | Reusable business objects |
+| CSV/Excel | Data-driven scenarios |
+| API-created data | Backend setup |
+| Environment data | Environment-specific values |
+
+**Suggested structure:**
+
+```text
+test-data/
+    static/
+        users.json
+        employees.json
+
+    dynamic/
+
+    factories/
+        user.factory.ts
+        employee.factory.ts
+```
+
+### Example factory
+
+```typescript
+const employee = EmployeeFactory.create({
+  department: 'QA'
+});
+```
+
+### Data management principles
+
+- Generate unique records for independent tests.
+- Avoid shared mutable data.
+- Avoid hardcoded credentials.
+- Use API setup where it is appropriate.
+- Clean up created test records.
+- Make test data reusable and traceable.
+
+### Test lifecycle
+
+```text
+Create Test Data
+       |
+       v
+Execute Test
+       |
+       v
+Validate Result
+       |
+       v
+Clean Up Test Data
+```
+
+See Test Data Guide.
+
+## 18. API Automation
+
+The API framework should provide reusable HTTP operations.
+
+**Supported operations:**
+
+- GET
+- POST
+- PUT
+- PATCH
+- DELETE
+
+**Recommended capabilities:**
+
+- Centralized base URL.
+- Authentication headers.
+- Query parameters.
+- Request payloads.
+- Response status validation.
+- Zod schema validation.
+- Negative testing.
+- Request and response diagnostics.
+- API test-data creation.
+- API cleanup.
+
+**Example API test:**
+
+```typescript
+import { test, expect } from '../../src/fixtures/test.fixture';
+
+test('should retrieve a user @smoke', async ({
+  usersApi
+}) => {
+
+  const response = await usersApi.getUser(1);
+
+  expect(response.status()).toBe(200);
+
+  const user = await response.json();
+
+  expect(user.id).toBe(1);
+
+});
+```
+
+### API test coverage
+
+| Test type | Example |
+| --- | --- |
+| Positive | Valid user retrieval |
+| Negative | Invalid user ID |
+| Authentication | Unauthorized request |
+| Validation | Missing required fields |
+| Boundary | Maximum field length |
+| Schema | Response structure |
+| Performance | Response time threshold |
+| Integration | API-to-UI workflow |
+
+See API Automation Guide.
+
+## 19. API and UI Integration Testing
+
+Integration testing should combine backend setup and frontend validation.
+
+**Example workflow:**
+
+```text
+Create User Through API
+          |
+          v
+Login Through UI
+          |
+          v
+Navigate to User Profile
+          |
+          v
+Validate User Details
+          |
+          v
+Update User Information
+          |
+          v
+Verify Updated Data Through API
+          |
+          v
+Clean Up Test Data
+```
+**Example:**
+
+```typescript
+test('should verify user details across API and UI', async ({
+  usersApi,
+  loginPage,
+  profilePage
+}) => {
+
+  // Create test user through API.
+  // Authenticate through UI.
+  // Open the profile page.
+  // Verify user information.
+  // Validate updated information through API.
+  // Clean up created test data.
+
+});
+```
+The implementation should use the project's existing API and page-object fixtures.
+
+## 20. Reusable Framework Utilities
+
+Common utilities should be maintained in focused modules.
+
+**Recommended utility categories:**
+
+| Utility | Responsibility |
+| --- | --- |
+| Logger | Structured execution logs |
+| File utility | File operations |
+| Download utility | Download verification |
+| Upload utility | File upload |
+| Date utility | Date formatting |
+| Test-data utility | Dynamic test data |
+| Locator utility | Only genuinely shared locator behavior |
+| Network utility | Request and response diagnostics |
+
+Avoid creating generic helpers for functionality that Playwright already provides.
+
+For example, prefer Playwright auto-waiting and web-first assertions over arbitrary sleep methods.
+
+**Optional future integrations:**
+
+- Database validation.
+- Email testing.
+- Visual regression.
+- Accessibility testing.
+- Notifications.
+- Docker execution.
+
+These integrations should be independently configurable.
+
+## 21. Reporting and Debugging
+
+Reliable failure diagnostics are essential for maintaining automation.
+
+The framework uses Allure reporting and Playwright failure evidence.
+
+### Expected reporting information
+
+- Total tests.
+- Passed tests.
+- Failed tests.
+- Skipped tests.
+- Execution duration.
+- Retry information.
+- Browser and environment information.
+- Failed test details.
+- Screenshots.
+- Videos.
+- Playwright traces.
+
+### Debugging commands
+
+```bash
+npm run test:debug
+```
+**Open a trace:**
+
+```bash
+npx playwright show-trace test-results/<failure-directory>/trace.zip
+```
+**Generate Allure:**
+
+```bash
+npm run test:allure
+```
+**Open Allure:**
+
+```bash
+npm run test:allure:open
+```
+
+### Recommended failure diagnostics
+
+When a test fails, capture:
+
+- Test name and file.
+- Browser and environment.
+- Current URL.
+- Failure message.
+- Screenshot.
+- Playwright trace.
+- Browser console errors.
+- Relevant failed network requests.
+- API response diagnostics where applicable.
+
+Never expose passwords, access tokens, cookies, or sensitive personal data in logs and reports.
+
+## 22. Coding Standards
+
+Follow these standards when contributing to the framework.
+
+- Use strict TypeScript.
+- Avoid `any`.
+- Keep tests independent.
+- Use Page Objects and components for UI interactions.
+- Use API wrappers for HTTP operations.
+- Prefer accessible locators.
+- Avoid arbitrary timeouts.
+- Use Playwright web-first assertions.
+- Keep test data separate from test logic.
+- Do not commit secrets.
+- Use meaningful test names.
+- Use consistent naming conventions.
+- Avoid duplicated functionality.
+- Keep fixtures focused.
+
+### Naming conventions
+
+| Item | Convention | Example |
+| --- | --- | --- |
+| Classes | PascalCase | LoginPage |
+| Methods | camelCase | login() |
+| Files | descriptive lowercase | login.page.ts |
+| Test files | *.spec.ts | login.spec.ts |
+| Components | *.component.ts | dropdown.component.ts |
+| API classes | *.api.ts | users.api.ts |
+| Schemas | *.schema.ts | user.schema.ts |
+
+### Quality validation
+
+**Before committing:**
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm run quality
+```
+Run the relevant tests before raising a pull request.
+
+## 23. CI/CD Integration
+
+The framework supports GitHub Actions and Jenkins.
+
+### Recommended pipeline stages
+
+```text
+Developer Push / Pull Request
+             |
+             v
+       Install Dependencies
+             |
+             v
+        Code Quality
+             |
+             v
+        Smoke Tests
+             |
+             v
+          API Tests
+             |
+             v
+          UI Tests
+             |
+             v
+       Integration Tests
+             |
+             v
+       Generate Reports
+             |
+             v
+       Upload Artifacts
+             |
+             v
+        Final Status
+```
+
+### Recommended execution strategy
+
+| Trigger | Execution |
+| --- | --- |
+| Pull request | Quality and smoke tests |
+| Push to development | Smoke and API tests |
+| Manual execution | Selected environment and browser |
+| Nightly execution | Full regression |
+| Release validation | Cross-browser regression |
+
+### GitHub Actions
+
+Configuration:
+
+```text
+.github/workflows/ci.yml
+```
+
+**Configure repository secrets under:**
+
+GitHub → Settings → Secrets and variables → Actions.
+
+**Recommended secrets:**
+
+```text
+TEST_USERNAME
+TEST_PASSWORD
+API_TOKEN
+```
+Never hardcode credentials in workflow YAML.
+
+### Jenkins
+
+**Configuration:**
+
+```text
+Jenkinsfile
+```
+
+**Configure:**
+
+- Node.js 22.
+- Playwright browser dependencies.
+- Application credentials.
+- Required Jenkins plugins.
+- Test result publishing.
+- Allure reporting where configured.
+
+The exact commands, workflow triggers, reporters, and artifact locations should match the actual repository implementation.
+
+## 24. Troubleshooting
+
+| Problem | Possible solution |
+| --- | --- |
+| Node.js version mismatch | Install Node.js 22 |
+| Dependency installation fails | Run npm ci |
+| Browser not found | Run npx playwright install |
+| Application URL unavailable | Check environment configuration |
+| Login test fails | Verify credentials and authentication setup |
+| Locator not found | Inspect page and update Page Object |
+| API test fails | Verify endpoint and authentication |
+| Zod validation fails | Review API response contract |
+| Test fails only in CI | Compare browser, environment and execution settings |
+| Test is flaky | Inspect trace, timing and test isolation |
+| Report not generated | Check reporter configuration and result directory |
+
+For difficult failures, reproduce the failing scenario locally using the same environment and browser project.
+
+## 25. Framework Maintenance
+
+**To keep the framework reliable:**
+
+### Dependency management
+
+- Use npm ci for clean installations.
+- Update dependencies intentionally.
+- Keep package.json and package-lock.json synchronized.
+- Verify Playwright browser compatibility after upgrades.
+
+### Framework maintenance
+
+- Review BasePage and shared components regularly.
+- Remove duplicated utilities.
+- Keep Page Objects aligned with application changes.
+- Maintain API schemas.
+- Review authentication and session handling.
+- Investigate flaky tests instead of relying on retries.
+
+### Documentation maintenance
+
+**Whenever framework behavior changes, update:**
+
+- README.
+- Architecture documentation.
+- Execution instructions.
+- Environment configuration.
+- Sample tests.
+- Troubleshooting guidance.
+
+## 26. Frequently Asked Questions
+
+**Q: Can I use this framework for a completely new web application?**
+
+Yes. Configure the application URL, authentication, Page Objects, and application-specific test data.
+
+**Q: Do I need to understand Playwright completely before using it?**
+
+No. Start with the Quick Start and beginner examples. Learn additional Playwright concepts as you extend the framework.
+
+**Q: Can I use it for API testing only?**
+
+Yes. API tests can run independently of browser-based tests when the API project and configuration are set up.
+
+**Q: Can I use multiple environments?**
+
+Yes. Configure environment-specific URLs and credentials without changing test scenarios.
+
+**Q: Can I automate applications with multiple user roles?**
+
+Yes. Use separate authentication configurations and browser contexts for each role.
+
+**Q: Can I execute tests in parallel?**
+
+Yes. Playwright supports parallel workers. Tests should use independent data and isolated browser contexts.
+
+**Q: Can I run tests in different browsers?**
+
+Yes, provided the corresponding browser projects are enabled and browser binaries are installed.
+
+**Q: Where should I write new test cases?**
+
+Under the appropriate directory in tests/ui, tests/api, or tests/integration.
+
+**Q: Where should I maintain locators?**
+
+Inside the relevant Page Object or reusable component.
+
+**Q: How do I debug failed tests?**
+
+Use the Allure report, screenshots, videos, logs, and Playwright traces.
+
+## 27. Implementation Roadmap
+
+The framework will evolve through incremental improvements.
+
+### V1.0 – Beginner-ready foundation
+
+- Verified setup and execution commands.
+- New application onboarding guide.
+- Complete login example.
+- Page Object examples.
+- Reusable UI component examples.
+- Authentication documentation.
+- Test-data factories.
+- Smoke test examples.
+- Improved troubleshooting.
+
+### V1.1 – Reusable automation capabilities
+
+- Advanced dropdown and table components.
+- File upload/download utilities.
+- Multiple user-role examples.
+- Data cleanup mechanisms.
+- API negative testing.
+- API-to-UI integration examples.
+- Improved execution controls.
+
+### V1.2 – Enterprise readiness
+
+- Advanced reporting.
+- Browser console diagnostics.
+- Network failure diagnostics.
+- Cross-browser regression.
+- CI/CD improvements.
+- Flaky-test monitoring.
+- Environment-specific pipeline execution.
+
+### V1.3 – Advanced integrations
+
+- Database validation.
+- Email testing.
+- Accessibility testing.
+- Visual regression.
+- Docker execution.
+- Slack/Teams notifications.
+
+### V2.0 – Advanced automation platform
+
+- Optional AI-assisted test development.
+- Advanced execution analytics.
+- Reusable integrations.
+- Multiple reference application implementations.
+- Enhanced framework configuration and extension capabilities.
+
+## 28. Additional Documentation
+
+Detailed documentation should be maintained under the docs/ directory.
+
+| Document | Description |
+| --- | --- |
+| Beginner Guide | Learn how to use the framework |
+| Application Onboarding | Configure a new application |
+| Architecture | Framework architecture and execution flow |
+| Design Decisions | Architecture Decision Records |
+| Authentication | Login, roles, and session management |
+| Page Object Guide | Creating pages and reusable components |
+| API Automation | API automation examples |
+| Test Data Guide | Managing static and dynamic test data |
+| Reporting | Reports and debugging |
+| Troubleshooting | Common problems and resolutions |
+| Coding Standards | Development conventions |
+
+### Framework Philosophy
+
+**This framework follows three principles:**
+
+Simple by default: Beginners should be able to configure the framework and execute their first test without understanding every internal implementation detail.
+
+Reusable by design: Common automation capabilities should be shared across applications and projects.
+
+Extensible when needed: Advanced capabilities should be optional and should not make basic automation unnecessarily complicated.
+
+The ultimate goal is to help automation testers spend less time building framework infrastructure and more time validating application functionality.
+
+Configure once. Reuse everywhere. Automate confidently.
