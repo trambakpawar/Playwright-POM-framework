@@ -12,7 +12,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
 
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  workers: process.env.CI ? 8 : undefined,
 
   timeout: 30_000,
   expect: {
