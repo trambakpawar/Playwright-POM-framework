@@ -46,6 +46,7 @@ jobs:
     needs: quality
 
     uses: ./.github/workflows/reusable.yml
+
     with:
       target_environment: DEV
       suites: '["ui", "api"]'
@@ -79,7 +80,7 @@ jobs:
     secrets: inherit
 
   # 5. PROD Environment
-  # Runs only through manual execution on main.
+  # Manual execution on main only
   prod-tests:
     name: PROD Smoke Tests
 
@@ -93,7 +94,7 @@ jobs:
 
     with:
       target_environment: PROD
-      suites: '["e2e"]'
+      suites: '["smoke"]'
 
     secrets: inherit
 
@@ -106,15 +107,21 @@ jobs:
       - dev-tests
       - sit-tests
       - uat-tests
+      - prod-tests
 
-    if: always() &&
+    if: >-
+      always() &&
       needs.quality.result == 'success' &&
       needs.dev-tests.result == 'success' &&
       needs.sit-tests.result == 'success' &&
-      needs.uat-tests.result == 'success'
+      needs.uat-tests.result == 'success' &&
+      (
+        needs.prod-tests.result == 'success' ||
+        needs.prod-tests.result == 'skipped'
+      )
 
     runs-on: ubuntu-latest
 
     steps:
-      - name: Success
+      - name: Pipeline Success
         run: echo "All required environment tests passed successfully!"

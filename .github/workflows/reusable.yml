@@ -15,9 +15,17 @@ on:
 
 jobs:
   execute-tests:
+    name: ${{ inputs.target_environment }} - ${{ matrix.suite }}
+
     runs-on: ubuntu-latest
 
     environment: ${{ inputs.target_environment }}
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        suite: ${{ fromJSON(inputs.suites) }}
 
     steps:
       - name: Checkout
@@ -35,13 +43,36 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Execute Tests
+      - name: Debug Test Configuration
+        run: |
+          echo "Environment: ${{ inputs.target_environment }}"
+          echo "Suite: ${{ matrix.suite }}"
+          echo "Base URL: $BASE_URL"
+          npm run
+        env:
+          BASE_URL: ${{ vars.BASE_URL }}
+
+      - name: Execute Playwright Tests
         run: npm run test:${{ matrix.suite }} -- --project=chromium
         env:
           TEST_ENV: ${{ inputs.target_environment }}
+
           UI_BASE_URL: ${{ vars.BASE_URL }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           BASE_URL: ${{ vars.BASE_URL }}
+
           HEADLESS: 'true'
+
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.target_environment }}-${{ matrix.suite }}-results
+          path: |
+            allure-results/
+            test-results/
+          retention-days: 5
+          if-no-files-found: ignore
