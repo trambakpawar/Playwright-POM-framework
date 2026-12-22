@@ -38,16 +38,11 @@ jobs:
       - name: Prettier validation
         run: npm run format:check
 
-  # 2. UI Tests - 4 Shards
+  # 2. UI Tests
   ui-tests:
-    name: UI Tests - Shard ${{ matrix.shard }}
+    name: UI Test Suite
     runs-on: ubuntu-latest
     needs: quality
-
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout
@@ -62,23 +57,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Cache Playwright Browsers
-        uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
       - name: Install Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
-      - name: Install browser dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-
       - name: Execute UI Tests
-        run: npm run test:ui -- --project=chromium --shard=${{ matrix.shard }}/4
+        run: npm run test:ui -- --project=chromium
         env:
           UI_BASE_URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
           HEADLESS: 'true'
@@ -90,22 +73,17 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: ui-test-results-${{ matrix.shard }}
+          name: ui-test-results
           path: |
             allure-results/
             test-results/
           retention-days: 1
 
-  # 3. API Tests - 4 Shards
+  # 3. API Tests
   api-tests:
-    name: API Tests - Shard ${{ matrix.shard }}
+    name: API Test Suite
     runs-on: ubuntu-latest
     needs: ui-tests
-
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout
@@ -121,7 +99,7 @@ jobs:
         run: npm ci
 
       - name: Execute API Tests
-        run: npm run test:api -- --shard=${{ matrix.shard }}/4
+        run: npm run test:api
         env:
           TEST_ENV: qa
 
@@ -129,22 +107,17 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: api-test-results-${{ matrix.shard }}
+          name: api-test-results
           path: |
             allure-results/
             test-results/
           retention-days: 1
 
-  # 4. Regression Tests - 4 Shards
+  # 4. Regression Tests
   regression-tests:
-    name: Regression Tests - Shard ${{ matrix.shard }}
+    name: Regression Test Suite
     runs-on: ubuntu-latest
     needs: api-tests
-
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout
@@ -159,23 +132,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Cache Playwright Browsers
-        uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
       - name: Install Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
-      - name: Install browser dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-
       - name: Execute Regression Tests
-        run: npm run test:regression -- --project=chromium --shard=${{ matrix.shard }}/4
+        run: npm run test:regression
         env:
           TEST_ENV: qa
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
@@ -185,22 +146,17 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: regression-test-results-${{ matrix.shard }}
+          name: regression-test-results
           path: |
             allure-results/
             test-results/
           retention-days: 1
 
-  # 5. E2E Tests - 4 Shards
+  # 5. E2E Tests
   e2e-tests:
-    name: E2E Tests - Shard ${{ matrix.shard }}
+    name: End-to-End Test Suite
     runs-on: ubuntu-latest
     needs: regression-tests
-
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout
@@ -215,23 +171,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Cache Playwright Browsers
-        uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
       - name: Install Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
-      - name: Install browser dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-
       - name: Execute E2E Tests
-        run: npm run test:e2e -- --project=chromium --shard=${{ matrix.shard }}/4
+        run: npm run test:e2e
         env:
           TEST_ENV: qa
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
@@ -241,17 +185,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: e2e-test-results-${{ matrix.shard }}
+          name: e2e-test-results
           path: |
             allure-results/
             test-results/
           retention-days: 1
 
-  # 6. Next Job - Runs only after all tests pass
+  # 6. Next Job - Runs only when all previous jobs pass
   next-job:
     name: Next Pipeline Stage
     runs-on: ubuntu-latest
-
     needs:
       - quality
       - ui-tests
@@ -261,6 +204,7 @@ jobs:
 
     steps:
       - name: Pipeline Success
-        run: echo "All quality checks and all test suites passed successfully!"
+        run: echo "All quality checks and test suites passed successfully!"
 
-      # Add deployment, report publishing or notifications here.
+      # Add your next automation steps here
+      # Example: deployment, publishing reports, notifications, etc.
