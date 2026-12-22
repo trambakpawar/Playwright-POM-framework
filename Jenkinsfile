@@ -23,6 +23,8 @@ pipeline {
                 sh 'node --version'
                 sh 'npm --version'
                 sh 'npm ci'
+                sh 'npx playwright --version'
+
             }
         }
 
@@ -34,7 +36,7 @@ pipeline {
 
         stage('Execute Playwright Tests') {
             steps {
-                sh 'npx playwright test'
+                sh 'npx playwright test --project=chromium'
             }
         }
     }
