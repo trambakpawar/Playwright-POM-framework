@@ -1,10 +1,12 @@
-name: Playwright CI
+name: Playwright Multi-Environment CI
 
 on:
   push:
     branches: [main, develop]
+
   pull_request:
     branches: [main, develop]
+
   workflow_dispatch:
 
 permissions:
@@ -29,182 +31,91 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: TypeScript validation
+      - name: TypeScript
         run: npm run typecheck
 
       - name: ESLint
         run: npm run lint
 
-      - name: Prettier validation
+      - name: Prettier
         run: npm run format:check
 
-  # 2. UI Tests
-  ui-tests:
-    name: UI Test Suite
-    runs-on: ubuntu-latest
+  # 2. DEV Environment
+  dev-tests:
+    name: DEV Environment
     needs: quality
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+    uses: ./.github/workflows/reusable-tests.yml
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
+    with:
+      target_environment: DEV
+      suites: '["ui", "api"]'
 
-      - name: Install dependencies
-        run: npm ci
+    secrets: inherit
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+  # 3. SIT Environment
+  sit-tests:
+    name: SIT Environment
+    needs: dev-tests
 
-      - name: Execute UI Tests
-        run: npm run test:ui -- --project=chromium
-        env:
-          UI_BASE_URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
-          HEADLESS: 'true'
-          TEST_ENV: qa
-          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
-          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+    uses: ./.github/workflows/reusable-tests.yml
 
-      - name: Upload UI Reports
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: ui-test-results
-          path: |
-            allure-results/
-            test-results/
-          retention-days: 1
+    with:
+      target_environment: SIT
+      suites: '["ui", "api", "regression"]'
 
-  # 3. API Tests
-  api-tests:
-    name: API Test Suite
-    runs-on: ubuntu-latest
-    needs: ui-tests
+    secrets: inherit
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+  # 4. UAT Environment
+  uat-tests:
+    name: UAT Environment
+    needs: sit-tests
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
+    uses: ./.github/workflows/reusable-tests.yml
 
-      - name: Install dependencies
-        run: npm ci
+    with:
+      target_environment: UAT
+      suites: '["ui", "api", "regression", "e2e"]'
 
-      - name: Execute API Tests
-        run: npm run test:api
-        env:
-          TEST_ENV: qa
+    secrets: inherit
 
-      - name: Upload API Reports
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: api-test-results
-          path: |
-            allure-results/
-            test-results/
-          retention-days: 1
+  # 5. PROD Environment
+  # Runs only through manual execution on main.
+  prod-tests:
+    name: PROD Smoke Tests
 
-  # 4. Regression Tests
-  regression-tests:
-    name: Regression Test Suite
-    runs-on: ubuntu-latest
-    needs: api-tests
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main'
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+    needs: uat-tests
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
+    uses: ./.github/workflows/reusable-tests.yml
 
-      - name: Install dependencies
-        run: npm ci
+    with:
+      target_environment: PROD
+      suites: '["e2e"]'
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+    secrets: inherit
 
-      - name: Execute Regression Tests
-        run: npm run test:regression
-        env:
-          TEST_ENV: qa
-          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
-          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+  # 6. Pipeline Completion
+  pipeline-success:
+    name: Pipeline Success
 
-      - name: Upload Regression Reports
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: regression-test-results
-          path: |
-            allure-results/
-            test-results/
-          retention-days: 1
-
-  # 5. E2E Tests
-  e2e-tests:
-    name: End-to-End Test Suite
-    runs-on: ubuntu-latest
-    needs: regression-tests
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Execute E2E Tests
-        run: npm run test:e2e
-        env:
-          TEST_ENV: qa
-          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
-          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-
-      - name: Upload E2E Reports
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: e2e-test-results
-          path: |
-            allure-results/
-            test-results/
-          retention-days: 1
-
-  # 6. Next Job - Runs only when all previous jobs pass
-  next-job:
-    name: Next Pipeline Stage
-    runs-on: ubuntu-latest
     needs:
       - quality
-      - ui-tests
-      - api-tests
-      - regression-tests
-      - e2e-tests
+      - dev-tests
+      - sit-tests
+      - uat-tests
+
+    if: always() &&
+      needs.quality.result == 'success' &&
+      needs.dev-tests.result == 'success' &&
+      needs.sit-tests.result == 'success' &&
+      needs.uat-tests.result == 'success'
+
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Pipeline Success
-        run: echo "All quality checks and test suites passed successfully!"
-
-      # Add your next automation steps here
-      # Example: deployment, publishing reports, notifications, etc.
+      - name: Success
+        run: echo "All required environment tests passed successfully!"
