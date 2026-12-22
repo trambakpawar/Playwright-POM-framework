@@ -6,6 +6,44 @@
 
 A beginner-friendly UI, API, and integration test framework built with Playwright Test and TypeScript.
 
+## Table of Contents
+
+- [1. Framework Overview](#1-framework-overview)
+- [2. Framework Objectives](#2-framework-objectives)
+- [3. Technology Stack](#3-technology-stack)
+- [4. Prerequisites](#4-prerequisites)
+- [5. Fork and Clone](#5-fork-and-clone)
+- [6. Initial Setup](#6-initial-setup)
+- [7. Project Structure](#7-project-structure)
+- [8. Architecture and Execution Flow](#8-architecture-and-execution-flow)
+  - [High-Level Architecture](#81-high-level-architecture)
+  - [Low-Level Architecture](#82-low-level-architecture)
+  - [Framework Design Documentation](#83-framework-design-documentation)
+  - [Architecture Decision Records](#84-architecture-decision-records)
+  - [Trade-Off Analysis](#85-trade-off-analysis)
+  - [Execution Strategy](#86-execution-strategy)
+  - [Coding Standards](#87-coding-standards)
+  - [Maintenance Strategy](#88-maintenance-strategy)
+- [9. Environment and Credential Configuration](#9-environment-and-credential-configuration)
+- [10. Browser Configuration](#10-browser-configuration)
+- [11. First Test](#11-first-test)
+- [12. Test Execution Commands](#12-test-execution-commands)
+- [13. Adding a New Test](#13-adding-a-new-test)
+- [14. Updating an Existing Test](#14-updating-an-existing-test)
+- [15. Page Objects and Components](#15-page-objects-and-components)
+- [16. Test Data](#16-test-data)
+- [17. Reports and Debugging](#17-reports-and-debugging)
+- [18. Troubleshooting](#18-troubleshooting)
+- [19. Git and GitHub Workflow](#19-git-and-github-workflow)
+- [20. CI/CD](#20-cicd)
+  - [GitHub Actions: `ci.yml`](#github-actions-ciyml)
+    - [Set up and run GitHub Actions](#set-up-and-run-github-actions)
+  - [Jenkins: `Jenkinsfile`](#jenkins-jenkinsfile)
+    - [Set up and run Jenkins](#set-up-and-run-jenkins)
+  - [Local preflight checks for GitHub Actions](#local-preflight-checks-for-github-actions)
+- [21. Frequently Asked Questions](#21-frequently-asked-questions)
+- [22. Additional Documentation](#22-additional-documentation)
+
 ## 1. Framework Overview
 
 The framework provides reusable fixtures, Page Objects, an API client, Zod response validation, test-data factories, Allure reporting, and GitHub Actions pipelines. It is designed to keep test scenarios readable while centralizing browser, environment, authentication, and reporting behavior.
@@ -805,10 +843,10 @@ Create a pull request from the feature branch on GitHub. Keep commits small and 
 
 This repository includes two CI options:
 
-| CI provider      | Configuration                                      | When it runs                                                                                  |
-| ---------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| GitHub Actions   | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Push or pull request to `main`/`develop`, or manual dispatch from the GitHub Actions tab      |
-| Jenkins          | [Jenkinsfile](Jenkinsfile)                           | When the Jenkins Pipeline or Multibranch Pipeline job is started; triggers are configured in Jenkins |
+| CI provider    | Configuration                                        | When it runs                                                                                         |
+| -------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| GitHub Actions | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Push or pull request to `main`/`develop`, or manual dispatch from the GitHub Actions tab             |
+| Jenkins        | [Jenkinsfile](Jenkinsfile)                           | When the Jenkins Pipeline or Multibranch Pipeline job is started; triggers are configured in Jenkins |
 
 ### GitHub Actions: `ci.yml`
 
