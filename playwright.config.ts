@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { environment } from './src/config/environment.config';
+import path from 'path';
+
+const authFile = path.resolve(__dirname, 'playwright/.auth/user.json');
 
 const hasAuthCredentials = Boolean(
   environment.TEST_USERNAME && environment.TEST_PASSWORD,
@@ -58,9 +61,7 @@ export default defineConfig({
       testMatch: /tests\/(ui|integration|e2e|regression)\/.*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
-        storageState: hasAuthCredentials
-          ? 'playwright/.auth/user.json'
-          : undefined,
+        storageState: hasAuthCredentials ? authFile : undefined,
       },
       dependencies: hasAuthCredentials ? ['setup'] : [],
     },
