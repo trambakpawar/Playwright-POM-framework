@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -8,6 +7,13 @@ pipeline {
 
     environment {
         CI = 'true'
+        UI_BASE_URL = 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login'
+        HEADLESS = 'true'
+        TEST_ENV = 'qa'
+
+        // Jenkins credentials IDs
+        TEST_USERNAME = credentials('TEST_USERNAME')
+        TEST_PASSWORD = credentials('TEST_PASSWORD')
     }
 
     stages {
@@ -18,25 +24,38 @@ pipeline {
             }
         }
 
+        stage('Check Environment') {
+            steps {
+                sh '''
+                    echo "Checking Jenkins environment..."
+                    node --version
+                    npm --version
+                    npx playwright --version
+                    echo "Operating System:"
+                    uname -a
+                '''
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
-                sh 'node --version'
-                sh 'npm --version'
                 sh 'npm ci'
-                sh 'npx playwright --version'
-
             }
         }
 
         stage('Install Playwright Browser') {
             steps {
-                sh 'npx playwright install --with-deps chromium'
+                sh 'npx playwright install chromium'
             }
         }
 
         stage('Execute Playwright Tests') {
             steps {
-                sh 'npx playwright test --project=chromium'
+                sh '''
+                    echo "Running Playwright UI tests..."
+
+                    npm run test --project=chromium
+                '''
             }
         }
     }
