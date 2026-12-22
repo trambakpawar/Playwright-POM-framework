@@ -3,6 +3,12 @@ import { LoginPage } from '../../src/pages/login.page';
 import { environment } from '../../src/config/environment.config';
 
 test.describe('Login functionality', () => {
+  test.use({
+    storageState: {
+      cookies: [],
+      origins: [],
+    },
+  });
   test('should successfully login with valid credentials', async ({ page }) => {
     const loginPageObject = new LoginPage(page);
 

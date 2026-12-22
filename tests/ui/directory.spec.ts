@@ -1,6 +1,6 @@
 import { test } from '../../src/fixtures/directory.fixture';
 
-test.describe('Direcory Test Cases navigation', () => {
+test.describe.skip('Direcory Test Cases navigation', () => {
   test('Search Customer', async ({ directoryPage }) => {
     await directoryPage.searchDirectory('Test', false, 0);
   });

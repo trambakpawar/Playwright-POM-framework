@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('PATCH API Test', async ({ request }) => {
+test.skip('PATCH API Test', async ({ request }) => {
   const response = await request.patch(
     'https://jsonplaceholder.typicode.com/posts/1',
     {

@@ -222,7 +222,7 @@ npm run format:check
 ### Step 6: Execute an API test
 
 ```bash
-npx playwright test tests/api --project=chromium
+npx playwright test tests --project=chromium
 ```
 
 This assumes the API tests are configured under the Chromium project. Otherwise, use the API project name configured in playwright.config.ts.
