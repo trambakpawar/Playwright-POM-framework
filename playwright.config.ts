@@ -30,6 +30,12 @@ export default defineConfig({
         suiteTitle: false,
       },
     ],
+    [
+      'junit',
+      {
+        outputFile: 'test-results/results.xml',
+      },
+    ],
   ],
 
   use: {

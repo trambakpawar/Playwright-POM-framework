@@ -61,30 +61,43 @@ pipeline {
     }
 
     post {
-        always {
-            junit allowEmptyResults: true,
-                testResults: 'test-results/results.xml'
+    always {
+        script {
+            if (fileExists('test-results/results.xml')) {
+                junit(
+                    allowEmptyResults: true,
+                    testResults: 'test-results/results.xml'
+                )
+            } else {
+                echo 'JUnit XML report was not generated.'
+            }
 
-            publishHTML(target: [
-                reportDir: 'playwright-report',
-                reportFiles: 'index.html',
-                reportName: 'Playwright HTML Report',
-                alwaysLinkToLastBuild: true,
-                keepAll: true,
-                allowMissing: true
-            ])
+            if (fileExists('playwright-report/index.html')) {
+                publishHTML(target: [
+                    reportDir: 'playwright-report',
+                    reportFiles: 'index.html',
+                    reportName: 'Playwright HTML Report',
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    allowMissing: true
+                ])
+            } else {
+                echo 'Playwright HTML report was not generated.'
+            }
 
-            archiveArtifacts artifacts:
-                'playwright-report/**, test-results/**',
+            archiveArtifacts(
+                artifacts: 'playwright-report/**, test-results/**',
                 allowEmptyArchive: true
-        }
-
-        success {
-            echo 'Playwright tests executed successfully!'
-        }
-
-        failure {
-            echo 'Playwright tests execution failed!'
+            )
         }
     }
+
+    success {
+        echo 'Playwright tests executed successfully!'
+    }
+
+    failure {
+        echo 'Playwright tests execution failed!'
+    }
+}
 }
