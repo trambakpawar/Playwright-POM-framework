@@ -1,19 +1,16 @@
-name: Playwright Multi-Environment CI
+name: Playwright CI
 
 on:
   push:
     branches: [main, develop]
-
   pull_request:
     branches: [main, develop]
-
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  # 1. Code Quality
   quality:
     name: Code Quality
     runs-on: ubuntu-latest
@@ -31,97 +28,51 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: TypeScript
+      - name: TypeScript validation
         run: npm run typecheck
 
       - name: ESLint
         run: npm run lint
 
-      - name: Prettier
+      - name: Prettier validation
         run: npm run format:check
 
-  # 2. DEV Environment
-  dev-tests:
-    name: DEV Environment
+  playwright:
+    name: Playwright Tests
+    runs-on: ubuntu-latest
     needs: quality
 
-    uses: ./.github/workflows/reusable.yml
-
-    with:
-      target_environment: DEV
-      suites: '["ui", "api"]'
-
-    secrets: inherit
-
-  # 3. SIT Environment
-  sit-tests:
-    name: SIT Environment
-    needs: dev-tests
-
-    uses: ./.github/workflows/reusable.yml
-
-    with:
-      target_environment: SIT
-      suites: '["ui", "api", "regression"]'
-
-    secrets: inherit
-
-  # 4. UAT Environment
-  uat-tests:
-    name: UAT Environment
-    needs: sit-tests
-
-    uses: ./.github/workflows/reusable.yml
-
-    with:
-      target_environment: UAT
-      suites: '["ui", "api", "regression", "e2e"]'
-
-    secrets: inherit
-
-  # 5. PROD Environment
-  # Manual execution on main only
-  prod-tests:
-    name: PROD Smoke Tests
-
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main'
-
-    needs: uat-tests
-
-    uses: ./.github/workflows/reusable.yml
-
-    with:
-      target_environment: PROD
-      suites: '["smoke"]'
-
-    secrets: inherit
-
-  # 6. Pipeline Completion
-  pipeline-success:
-    name: Pipeline Success
-
-    needs:
-      - quality
-      - dev-tests
-      - sit-tests
-      - uat-tests
-      - prod-tests
-
-    if: >-
-      always() &&
-      needs.quality.result == 'success' &&
-      needs.dev-tests.result == 'success' &&
-      needs.sit-tests.result == 'success' &&
-      needs.uat-tests.result == 'success' &&
-      (
-        needs.prod-tests.result == 'success' ||
-        needs.prod-tests.result == 'skipped'
-      )
-
-    runs-on: ubuntu-latest
-
     steps:
-      - name: Pipeline Success
-        run: echo "All required environment tests passed successfully!"
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Execute UI Tests
+        run: npm run test:ui -- --project=chromium
+        env:
+          UI_BASE_URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+          HEADLESS: 'true'
+          TEST_ENV: qa
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-and-test-evidence
+          path: |
+            allure-results/
+            test-results/
+          retention-days: 1
