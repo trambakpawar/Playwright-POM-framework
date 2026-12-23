@@ -16,3 +16,4 @@ blob-report/
 *.log
 .DS_Store
 .auth/
+test-data/downloads/*.*

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-test.skip('deleteAPI should return success message', async ({ request }) => {
+test('deleteAPI should return success message', async ({ request }) => {
   const response = await request.delete(
     'https://jsonplaceholder.typicode.com/posts/1',
   );

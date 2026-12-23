@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.skip('GET API Test', async ({ request }) => {
+test('GET API Test', async ({ request }) => {
   const response = await request.get(
     'https://petstore.swagger.io/v2/pet/findByStatus?status=available',
   );

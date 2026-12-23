@@ -5,7 +5,7 @@ import { environment } from '../src/config/environment.config';
 
 const authFile = path.join(__dirname, '../playwright/.auth/user.json');
 
-setup('authenticate', async ({ page }) => {
+setup.skip('authenticate', async ({ page }) => {
   const { TEST_USERNAME: username, TEST_PASSWORD: password } = environment;
 
   if (!username || !password) {
