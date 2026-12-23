@@ -67,7 +67,7 @@ export default defineConfig({
     },
     {
       name: 'api',
-      testMatch: /tests\/api\/.*\.spec\.ts/,
+      testMatch: /tests\/(api|mockAPI)\/.*\.spec\.ts/,
       use: {
         baseURL: environment.API_BASE_URL,
       },

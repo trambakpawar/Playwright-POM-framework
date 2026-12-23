@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Post API Test', async ({ request }) => {
+test.skip('Post API Test', async ({ request }) => {
   const response = await request.put('https://petstore.swagger.io/v2/pet', {
     data: {
       id: 0,
